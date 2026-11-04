@@ -1480,7 +1480,8 @@ video.hero-slide { display: block; padding: 0; object-fit: cover; width: 100%; h
 .footer-social a:hover { background: var(--color-accent); }
 .footer-social svg { width: 18px; height: 18px; }
 .footer-credit { margin-top: var(--space-md); font-size: var(--fs-xs); color: rgba(255,255,255,0.55); }
-.footer-credit a { color: rgba(255,255,255,0.75); font-size: inherit; font-weight: 600; }
+.footer-credit a { color: rgba(255,255,255,0.75); font-size: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4em; vertical-align: bottom; }
+.footer-credit-icon { width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; }
 .footer-credit a:hover { color: var(--color-accent-light); }
 .footer-map { border-radius: var(--radius-md); overflow: hidden; margin-top: var(--space-sm); border: 1px solid rgba(255,255,255,0.15); }
 .footer-map iframe { width: 100%; height: 220px; border: 0; display: block; }
