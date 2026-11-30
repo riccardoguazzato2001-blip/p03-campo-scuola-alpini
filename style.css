@@ -2666,6 +2666,6 @@ body[data-iscrizioni-chiusa="true"] .avviso-iscrizioni-chiuse-testo { display: b
 .isc-area__testa { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
 .isc-area__utente { display: flex; align-items: center; gap: 0.75rem; font-size: var(--fs-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .isc-area [hidden] { display: none !important; }
-.isc-msg:empty { display: none; }
+.isc-msg:empty { padding: 0; margin: 0; background: none; }
 .isc-btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .isc-link-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-primary); text-decoration: underline; cursor: pointer; min-height: 44px; }

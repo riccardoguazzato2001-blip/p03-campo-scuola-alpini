@@ -123,6 +123,7 @@
       <h2>Controlla la posta</h2>
       <p>Indirizzo: <strong id="controlla-email-indirizzo"></strong></p>
       <p>Se l'indirizzo è corretto riceverai una mail con il link per confermarlo. Puoi aprirla anche dal telefono: il link funziona su qualsiasi dispositivo. Se non la trovi, guarda nello spam.</p>
+      <p>Se apri il link dall'app di Gmail o Outlook, l'accesso resta nel browser interno dell'app: le volte successive entra con email e password dal browser che usi di solito.</p>
       <p>Se avevi già un account con questo indirizzo non arriva nessuna mail: <a href="#" data-vai="vista-accesso">accedi</a> oppure usa <a href="#" data-vai="vista-recupero">Password dimenticata</a>.</p>
       <p class="isc-link-riga"><a href="#" data-vai="vista-accesso">Torna all'accesso</a></p>
     </section>
@@ -147,6 +148,16 @@
         <button type="submit" class="isc-btn isc-btn-primary">Salva la password</button>
       </form>
       <p class="isc-link-riga"><button type="button" class="isc-link-btn" data-esci>Annulla ed esci</button></p>
+    </section>
+
+    <section id="vista-conferma-identita" class="isc-pannello" hidden>
+      <h2>Sei tu?</h2>
+      <p>Stai entrando nell'area iscrizioni come <strong id="conferma-email"></strong>.</p>
+      <p>Se non è il tuo indirizzo non continuare: qualcuno potrebbe averti mandato il link del suo account.</p>
+      <div class="isc-dialog__azioni">
+        <button type="button" class="isc-btn isc-btn-secondary" data-esci>Non sono io, esci</button>
+        <button type="button" class="isc-btn isc-btn-primary" id="conferma-identita-si">Sì, continua</button>
+      </div>
     </section>
 
     <section id="vista-staff" class="isc-pannello" hidden>

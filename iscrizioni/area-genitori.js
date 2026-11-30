@@ -110,10 +110,17 @@
 
   // Recupero password: il flag sopravvive a un ricaricamento o a iOS che scarta la scheda,
   // finche' il genitore non ha scelto la nuova password o non esce. Review E34 B2.
+  // recuperoUid in memoria: vale anche se sessionStorage e' bloccato o pieno. Review E34 B-a.
+  var recuperoUid = null;
+  // Entrato da un link della mail: prima di mostrare l'area chiediamo "sei tu?". Review E34 M-A.
+  var daConfermareUid = null;
   function recuperoAttivo(userId) {
-    try { return !!userId && sessionStorage.getItem(CHIAVE_RECUPERO) === userId; } catch (e) { return false; }
+    if (!userId) return false;
+    if (recuperoUid === userId) return true;
+    try { return sessionStorage.getItem(CHIAVE_RECUPERO) === userId; } catch (e) { return false; }
   }
   function segnaRecupero(userId) {
+    recuperoUid = userId || null;
     try { if (userId) sessionStorage.setItem(CHIAVE_RECUPERO, userId); else sessionStorage.removeItem(CHIAVE_RECUPERO); } catch (e) { /* storage pieno o bloccato */ }
   }
 
@@ -132,12 +139,14 @@
     if (uid !== utenteMostrato) {
       utenteMostrato = uid;
       $('area-email').textContent = uid ? (session.user.email || '') : '';
+      $('conferma-email').textContent = uid ? (session.user.email || '') : '';
       vistaAttiva = null; // forza il cambio vista per il nuovo utente
     }
     if (!session) {
       if (['vista-registrazione', 'vista-controlla-email', 'vista-recupero', 'vista-accesso'].indexOf(vistaAttiva) < 0) mostra('vista-accesso');
       return;
     }
+    if (daConfermareUid === uid) { mostra('vista-conferma-identita'); return; }
     if (recuperoAttivo(uid)) { mostra('vista-nuova-password'); return; }
     if (eStaff(session)) { mostra('vista-staff'); return; }
     mostra('vista-area');
@@ -186,7 +195,8 @@
   async function reinviaConferma() {
     var btn = $('reinvia-conferma');
     var email = btn.dataset.email;
-    if (!email || btn.getAttribute('aria-disabled') === 'true') return;
+    if (!email || btn.dataset.inCorso) return;
+    btn.dataset.inCorso = '1';
     btn.setAttribute('aria-disabled', 'true');
     try {
       var r = await db.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: cfg.redirectUrl } });
@@ -195,6 +205,7 @@
     } catch (e) {
       messaggio('msg-accesso', testoErrore(e), 'errore');
     } finally {
+      btn.dataset.inCorso = '';
       btn.setAttribute('aria-disabled', 'false');
     }
   }
@@ -229,6 +240,7 @@
 
   async function esci() {
     segnaRecupero(null);
+    daConfermareUid = null;
     try { await db.auth.signOut({ scope: 'local' }); } catch (e) { /* lo storage locale e' gia' svuotato */ }
     pulisciMessaggi();
     aggiorna(null);
@@ -243,15 +255,54 @@
      ['form-recupero', recupera, 'msg-recupero'], ['form-nuova-password', nuovaPassword, 'msg-nuova-password']]
       .forEach(function (x) { var f = $(x[0]); f.dataset.msg = x[2]; f.addEventListener('submit', suForm(x[1])); });
     $('reinvia-conferma').addEventListener('click', reinviaConferma);
+    $('conferma-identita-si').addEventListener('click', async function () {
+      daConfermareUid = null;
+      var s = await db.auth.getSession();
+      aggiorna(s.data.session);
+    });
     document.querySelectorAll('[data-esci]').forEach(function (b) { b.addEventListener('click', esci); });
     document.querySelectorAll('[data-vai]').forEach(function (b) {
       b.addEventListener('click', function (ev) {
         ev.preventDefault();
+        // Durante una richiesta non si cambia vista: la risposta la scavalcherebbe. Review E34 B-f.
+        if (document.querySelector('form[data-occupato="1"]')) return;
         pulisciMessaggi();
         $('reinvia-conferma').hidden = true;
         mostra(b.getAttribute('data-vai'));
       });
     });
+  }
+
+  // Utente (sub) dentro l'access token, senza verificarlo: serve solo a confrontarlo con la
+  // sessione gia' aperta. La verifica vera la fa Supabase in setSession.
+  function utenteDelToken(jwt) {
+    try {
+      var p = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4))).sub || null;
+    } catch (e) { return null; }
+  }
+
+  async function entraDaLink(link) {
+    var prima = (await db.auth.getSession()).data.session;
+    var sub = utenteDelToken(link.access);
+    // Mai sostituire in silenzio la sessione di un altro account (login CSRF). Review E34 M-A.
+    if (prima && sub && prima.user.id !== sub) {
+      messaggio('msg-area', 'Hai aperto un link di un altro account. Per usarlo esci da questo e riapri il link.', 'errore');
+      return;
+    }
+    var r = await db.auth.setSession({ access_token: link.access, refresh_token: link.refresh });
+    if (r.error || !r.data.session) {
+      messaggio(prima ? 'msg-area' : 'msg-accesso', testoErrore({ code: 'otp_expired' }), 'errore');
+      if (!prima) mostra('vista-accesso');
+      return;
+    }
+    // Il refresh token del link puo' restare nella cronologia globale del browser: lo ruotiamo
+    // subito, cosi' quello vecchio non vale piu'. Review E34 M-B.
+    try { await db.auth.refreshSession(); } catch (e) { /* resta valido fino alla scadenza naturale */ }
+    var uid = r.data.session.user.id;
+    if (!prima) daConfermareUid = uid;
+    if (link.tipo === 'recovery') segnaRecupero(uid);
+    else if (link.tipo === 'signup') messaggio('msg-area', 'Email confermata. Benvenuto nell\'area iscrizioni.', 'ok');
   }
 
   async function avvia() {
@@ -272,17 +323,7 @@
       auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true }
     });
 
-    if (link && link.access) {
-      var r = await db.auth.setSession({ access_token: link.access, refresh_token: link.refresh });
-      if (r.error || !r.data.session) {
-        mostra('vista-accesso');
-        messaggio('msg-accesso', testoErrore({ code: 'otp_expired' }), 'errore');
-      } else if (link.tipo === 'recovery') {
-        segnaRecupero(r.data.session.user.id);
-      } else if (link.tipo === 'signup') {
-        messaggio('msg-area', 'Email confermata. Benvenuto nell\'area iscrizioni.', 'ok');
-      }
-    }
+    if (link && link.access) await entraDaLink(link);
 
     db.auth.onAuthStateChange(function (evento, session) {
       // Niente chiamate a Supabase dentro il callback: si rimanda al giro successivo.
@@ -296,6 +337,14 @@
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
-  else avvia();
+  // Se l'avvio si rompe a meta' la pagina non resta su "Caricamento". Review E34 B-b.
+  function avviaSicuro() {
+    avvia().catch(function () {
+      $('errore-testo').textContent = 'L\'area iscrizioni non si è caricata. Ricarica la pagina; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.';
+      mostra('vista-errore');
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avviaSicuro);
+  else avviaSicuro();
 })();
