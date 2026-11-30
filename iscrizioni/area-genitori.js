@@ -16,7 +16,7 @@
   var cfg = window.ISC_CONFIG;
   var $ = function (id) { return document.getElementById(id); };
   var VISTE = ['vista-caricamento', 'vista-errore', 'vista-accesso', 'vista-registrazione', 'vista-controlla-email',
-    'vista-recupero', 'vista-nuova-password', 'vista-staff', 'vista-area'];
+    'vista-recupero', 'vista-nuova-password', 'vista-conferma-identita', 'vista-staff', 'vista-area'];
   var MESSAGGI = ['msg-accesso', 'msg-registrazione', 'msg-recupero', 'msg-nuova-password', 'msg-area'];
   var db = null;
   var vistaAttiva = 'vista-caricamento';
