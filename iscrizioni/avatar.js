@@ -28,7 +28,7 @@
 
   function avatarAlpino(indice, px, nome) {
     var v = VARIANTI[Math.abs(indice | 0) % VARIANTI.length];
-    var size = px || 96;
+    var size = (Number(px) | 0) || 96;
     var id = 'av-clip-' + (++contatore);
     var etichetta = nome ? 'Avatar di ' + escapeXml(nome) : 'Avatar';
     return '' +

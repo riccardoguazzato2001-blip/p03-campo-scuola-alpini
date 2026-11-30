@@ -2632,3 +2632,40 @@ body[data-iscrizioni-chiusa="true"] .avviso-iscrizioni-chiuse-testo { display: b
   .isc-stepper__mobile { display: block; }
   .isc-dialog__azioni { grid-template-columns: 1fr; }
 }
+
+/* Area genitori (task S5 5.1): pagina, pannelli, moduli, messaggi */
+.isc-area { padding: calc(var(--nav-height) + var(--space-lg)) 0 var(--space-xl); background: var(--color-cream); min-height: 70vh; }
+.isc-area__box { max-width: 960px; }
+.isc-area__titolo { margin: 0 0 var(--space-md); font: 700 var(--fs-xl)/1.15 var(--font-heading); color: var(--color-primary-dark); }
+.isc-banner--ambiente { margin-bottom: var(--space-md); }
+.isc-pannello {
+  max-width: 460px; padding: var(--space-md) var(--space-md) var(--space-lg);
+  background: var(--color-white); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+}
+.isc-pannello--largo { max-width: none; }
+.isc-pannello h2 { margin: 0 0 0.5rem; font: 700 var(--fs-lg)/1.2 var(--font-heading); color: var(--color-text); }
+.isc-pannello h2:focus { outline: none; }
+.isc-pannello__intro { margin: 0 0 var(--space-md); color: var(--color-text-muted); }
+.isc-form { display: grid; gap: var(--space-sm); }
+.isc-form label { display: grid; gap: 0.35rem; font-weight: 600; font-size: var(--fs-sm); color: var(--color-text); }
+.isc-form input[type="email"], .isc-form input[type="password"], .isc-form input[type="text"],
+.isc-form input[type="tel"], .isc-form input[type="date"], .isc-form select {
+  width: 100%; min-height: 44px; padding: 0.55rem 0.75rem;
+  font: 400 var(--fs-base)/1.3 var(--font-body); color: var(--color-text);
+  background: var(--color-white); border: 1px solid #a9a597; border-radius: var(--radius-sm);
+}
+.isc-form input:focus-visible, .isc-form select:focus-visible { outline: 3px solid var(--isc-focus); outline-offset: 1px; border-color: var(--isc-focus); }
+.isc-form .isc-btn { width: 100%; }
+.isc-aiuto { font-weight: 400; color: var(--color-text-muted); }
+.isc-msg { margin: 0; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); font-size: var(--fs-sm); }
+.isc-msg--errore { background: var(--isc-rifiutata-bg); color: var(--isc-rifiutata-fg); }
+.isc-msg--ok { background: var(--isc-accettata-bg); color: var(--isc-accettata-fg); }
+.isc-link-riga { margin: var(--space-sm) 0 0; font-size: var(--fs-sm); color: var(--color-text-muted); }
+.isc-link-riga a { color: var(--color-primary); font-weight: 600; }
+.isc-area__testa { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.isc-area__utente { display: flex; align-items: center; gap: 0.75rem; font-size: var(--fs-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.isc-area [hidden] { display: none !important; }
+.isc-msg:empty { display: none; }
+.isc-btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.isc-link-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-primary); text-decoration: underline; cursor: pointer; min-height: 44px; }
