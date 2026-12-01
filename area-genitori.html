@@ -173,8 +173,10 @@
       </div>
       <p id="msg-area" class="isc-msg" role="status"></p>
       <p id="profilo-incompleto" class="isc-banner" hidden>Prima di iscrivere i figli completa i dati della famiglia qui sotto.</p>
-      <div id="area-contenuto">
-        <p class="isc-vuoto">Qui troverai i tuoi figli e le loro iscrizioni.</p>
+      <p id="stagione-banner" class="isc-banner" hidden></p>
+      <p id="msg-figli" class="isc-msg" role="status"></p>
+      <div id="figli-lista" class="isc-figli">
+        <p class="isc-vuoto">Caricamento…</p>
       </div>
 
       <details id="famiglia" class="isc-sezione">
@@ -210,6 +212,39 @@
       </details>
     </section>
   </div>
+
+  <dialog id="figlio-dialog" class="isc-dialog isc-dialog--form" aria-labelledby="figlio-titolo">
+    <h2 id="figlio-titolo">Aggiungi un figlio</h2>
+    <form id="form-figlio" class="isc-form" novalidate>
+      <label>Nome<input type="text" name="nome" maxlength="80" required></label>
+      <label>Cognome<input type="text" name="cognome" maxlength="80" required></label>
+      <label>Data di nascita<input type="date" name="data_nascita" required></label>
+      <label>Sesso
+        <select name="sesso" required>
+          <option value="">Scegli</option>
+          <option value="M">Maschio</option>
+          <option value="F">Femmina</option>
+        </select>
+      </label>
+      <label>Luogo di nascita<input type="text" name="luogo_nascita" maxlength="80" required></label>
+      <label>Codice fiscale<input type="text" name="codice_fiscale" maxlength="16" autocapitalize="characters" spellcheck="false" required></label>
+      <p id="msg-figlio" class="isc-msg" role="alert"></p>
+      <div class="isc-dialog__azioni">
+        <button type="button" id="figlio-annulla" class="isc-btn isc-btn-secondary">Annulla</button>
+        <button type="submit" class="isc-btn isc-btn-primary">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="elimina-dialog" class="isc-dialog" aria-labelledby="elimina-titolo">
+    <h2 id="elimina-titolo">Eliminare <span id="elimina-nome"></span>?</h2>
+    <p>Si cancellano i suoi dati dall'area iscrizioni. Se c'è un'iscrizione già inviata non si può eliminare.</p>
+    <p id="msg-elimina" class="isc-msg" role="alert"></p>
+    <div class="isc-dialog__azioni">
+      <button type="button" id="elimina-annulla" class="isc-btn isc-btn-secondary">Annulla</button>
+      <button type="button" id="elimina-conferma" class="isc-btn isc-btn-danger">Elimina</button>
+    </div>
+  </dialog>
 </main>
 
 <footer class="site-footer">
@@ -264,6 +299,7 @@
 <script src="iscrizioni/config.js?v=b7366dd" defer></script>
 <script src="iscrizioni/avatar.js?v=b7366dd" defer></script>
 <script src="iscrizioni/famiglia.js?v=b7366dd" defer></script>
+<script src="iscrizioni/figli.js?v=b7366dd" defer></script>
 <script src="iscrizioni/area-genitori.js?v=b7366dd" defer></script>
 </body>
 </html>

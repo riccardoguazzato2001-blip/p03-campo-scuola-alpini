@@ -2688,3 +2688,10 @@ body[data-iscrizioni-chiusa="true"] .avviso-iscrizioni-chiuse-testo { display: b
 .isc-form--colonne fieldset { display: grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .isc-form--colonne fieldset > legend, .isc-form--colonne fieldset > .isc-aiuto, .isc-form__largo { grid-column: 1 / -1; }
 .isc-form--colonne .isc-btn { width: auto; justify-self: start; }
+
+/* Area genitori (task S5 5.3): azioni sulla card figlio, dialog con form */
+.isc-card-figlio__azioni { display: flex; align-items: center; gap: 0.75rem; }
+.isc-link-btn--pericolo { color: var(--color-danger); }
+.isc-dialog--form { text-align: left; width: min(94vw, 480px); }
+.isc-dialog--form .isc-dialog__azioni .isc-btn { width: 100%; }
+.isc-form select { appearance: auto; }
