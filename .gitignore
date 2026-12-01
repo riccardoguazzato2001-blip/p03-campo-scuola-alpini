@@ -25,3 +25,7 @@ apps-script-contatti/
 # Foto merch originali ad alta risoluzione — il sito usa le versioni -web
 foto/merch/
 foto/merch-v2/
+
+# Segreti locali (chiavi di test): mai nel repo
+.env
+.env.*
