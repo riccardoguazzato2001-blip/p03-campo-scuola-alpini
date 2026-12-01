@@ -2,7 +2,9 @@
    Dashboard figli: una card per figlio (avatar, stato dell'iscrizione della stagione
    corrente, documenti n/7), aggiungi, modifica, elimina. L'eliminazione passa sempre dalla
    RPC elimina_figlio, che la blocca se c'e' un'iscrizione non in bozza (Q17).
-   Tutto il DOM costruito con createElement/textContent: i nomi li scrivono i genitori. */
+   Tutto il DOM costruito con createElement/textContent: i nomi li scrivono i genitori.
+   Cambio utente sulla stessa pagina: ogni risposta di rete porta la "generazione" con cui
+   e' partita e viene scartata se nel frattempo e' entrato un altro (review E34 5.3, M1). */
 (function () {
   'use strict';
 
@@ -13,13 +15,18 @@
     accettata: ['Accettata', 'accettata'], attesa: ['Lista d\'attesa', 'attesa'], rifiutata: ['Rifiutata', 'rifiutata'],
     ritirata: ['Ritirata', 'ritirata']
   };
+  // Anagrafica modificabile solo se nessuna iscrizione e' in questi stati (come figlio_modificabile nel DB).
+  var BLOCCA_MODIFICA = ['inviata', 'accettata', 'attesa'];
   var OBBLIGATORI = ['scansione_modulo', 'certificato_sportivo', 'vaccinazioni', 'tessera_sanitaria_allievo',
     'carta_identita_allievo', 'tessera_sanitaria_genitore', 'carta_identita_genitore'];
+
   var db = null;
+  var gen = 0;               // generazione: cambia a ogni ingresso e uscita
+  var utenteCaricato = null;
   var famigliaCompleta = false;
   var stagione = null;
   var figli = [];
-  var inModifica = null;   // id del figlio nel form, null = nuovo
+  var inModifica = null;     // id del figlio aperto nel form, null = nuovo
   var daEliminare = null;
 
   function el(tag, attr, testo) {
@@ -43,62 +50,77 @@
     return p[2] + '/' + p[1] + '/' + p[0];
   }
 
+  // Dopo salvataggio o eliminazione le card vengono ricreate: il focus va sul messaggio.
+  function focusMessaggio() {
+    var m = $('msg-figli');
+    m.setAttribute('tabindex', '-1');
+    m.focus({ preventScroll: false });
+  }
+
   // ---------------------------------------------------------------------------
   // Caricamento
   // ---------------------------------------------------------------------------
   async function carica() {
+    var g = gen;
     var cont = $('figli-lista');
     cont.setAttribute('aria-busy', 'true');
     try {
       var s = await db.from('stagione').select('anno, stato, apertura, chiusura').neq('stato', 'archiviata').maybeSingle();
+      if (g !== gen) return;
       if (s.error) throw s.error;
-      stagione = s.data;
+      var stag = s.data;
 
       var f = await db.from('figlio').select('id, nome, cognome, data_nascita, sesso, luogo_nascita, codice_fiscale, creato_il').order('creato_il');
+      if (g !== gen) return;
       if (f.error) throw f.error;
-      figli = f.data || [];
+      var elenco = f.data || [];
 
       var iscr = {}, turni = {}, docs = {};
-      if (stagione && figli.length) {
-        var i = await db.from('iscrizione').select('id, figlio_id, stato, turno_id').eq('stagione_anno', stagione.anno);
+      if (stag && elenco.length) {
+        var i = await db.from('iscrizione').select('id, figlio_id, stato, turno_id').eq('stagione_anno', stag.anno);
+        if (g !== gen) return;
         if (i.error) throw i.error;
         (i.data || []).forEach(function (r) { iscr[r.figlio_id] = r; });
         var ids = (i.data || []).map(function (r) { return r.id; });
         if (ids.length) {
           var d = await db.from('documento').select('iscrizione_id, tipo, caricato, stato_verifica').in('iscrizione_id', ids);
+          if (g !== gen) return;
           if (d.error) throw d.error;
           (d.data || []).forEach(function (r) {
             if (r.caricato && r.stato_verifica !== 'da_rifare' && OBBLIGATORI.indexOf(r.tipo) >= 0) docs[r.iscrizione_id] = (docs[r.iscrizione_id] || 0) + 1;
           });
         }
-        var t = await db.from('turno').select('id, numero, data_inizio, data_fine').eq('stagione_anno', stagione.anno);
+        var t = await db.from('turno').select('id, numero, data_inizio, data_fine').eq('stagione_anno', stag.anno);
+        if (g !== gen) return;
         if (t.error) throw t.error;
         (t.data || []).forEach(function (r) { turni[r.id] = r; });
       }
+      stagione = stag;
+      figli = elenco;
       disegna(iscr, turni, docs);
     } catch (e) {
-      cont.replaceChildren(el('p', { class: 'isc-vuoto' }, 'Non riesco a caricare i figli. Ricarica la pagina.'));
+      if (g === gen) cont.replaceChildren(el('p', { class: 'isc-vuoto' }, 'Non riesco a caricare i figli. Ricarica la pagina.'));
     } finally {
-      cont.removeAttribute('aria-busy');
+      if (g === gen) cont.removeAttribute('aria-busy');
     }
   }
 
   // ---------------------------------------------------------------------------
   // Disegno
   // ---------------------------------------------------------------------------
+  function testoStagione() {
+    if (!stagione) return 'Le iscrizioni non sono ancora aperte. Intanto puoi inserire i dati dei figli.';
+    if (stagione.stato === 'aperta') return '';
+    if (stagione.stato === 'bozza') return 'Le iscrizioni ' + stagione.anno + ' apriranno a breve. Intanto puoi inserire i dati dei figli.';
+    if (stagione.stato === 'in_revisione') return 'Le iscrizioni ' + stagione.anno + ' sono sospese per un aggiornamento. Riprova tra qualche giorno.';
+    return 'Le iscrizioni ' + stagione.anno + ' sono chiuse. Puoi comunque vedere i dati dei figli.';
+  }
+
   function disegna(iscr, turni, docs) {
     var cont = $('figli-lista');
     var banner = $('stagione-banner');
-    if (!stagione) {
-      banner.textContent = 'Le iscrizioni non sono ancora aperte. Intanto puoi inserire i dati dei figli.';
-      banner.hidden = false;
-    } else if (stagione.stato !== 'aperta') {
-      banner.textContent = 'Iscrizioni ' + stagione.anno + ' chiuse in questo momento. Puoi comunque vedere e aggiornare i dati dei figli.';
-      banner.hidden = false;
-    } else {
-      banner.textContent = '';
-      banner.hidden = true;
-    }
+    banner.textContent = testoStagione();
+    banner.hidden = !banner.textContent;
 
     var nodi = figli.map(function (f, indice) {
       var r = iscr[f.id];
@@ -136,13 +158,20 @@
       if (r && STATI[r.stato]) piede.appendChild(el('span', { class: 'isc-badge isc-badge--' + STATI[r.stato][1] }, STATI[r.stato][0]));
       else piede.appendChild(el('span'));
       var azioni = el('div', { class: 'isc-card-figlio__azioni' });
-      var mod = el('button', { type: 'button', class: 'isc-btn isc-btn-secondary' }, 'Modifica');
-      mod.addEventListener('click', function () { apriForm(f); });
-      var eli = el('button', { type: 'button', class: 'isc-link-btn isc-link-btn--pericolo' }, 'Elimina');
-      eli.setAttribute('aria-label', 'Elimina ' + f.nome);
-      eli.addEventListener('click', function () { chiediEliminazione(f); });
-      azioni.appendChild(mod);
-      azioni.appendChild(eli);
+      // Pulsanti solo se l'azione e' possibile (la RLS e la RPC restano la difesa vera).
+      if (!r || BLOCCA_MODIFICA.indexOf(r.stato) < 0) {
+        var mod = el('button', { type: 'button', class: 'isc-btn isc-btn-secondary' }, 'Modifica');
+        mod.setAttribute('aria-label', 'Modifica i dati di ' + f.nome);
+        mod.addEventListener('click', function () { apriForm(f); });
+        azioni.appendChild(mod);
+      }
+      if (!r || r.stato === 'bozza') {
+        var eli = el('button', { type: 'button', class: 'isc-link-btn isc-link-btn--pericolo' }, 'Elimina');
+        eli.setAttribute('aria-label', 'Elimina ' + f.nome);
+        eli.addEventListener('click', function () { chiediEliminazione(f); });
+        azioni.appendChild(eli);
+      }
+      if (!azioni.childNodes.length) azioni.appendChild(el('span', { class: 'isc-aiuto' }, 'Per correzioni scrivi alla segreteria.'));
       piede.appendChild(azioni);
       card.appendChild(piede);
       return card;
@@ -195,6 +224,12 @@
     return { riga: r };
   }
 
+  function bloccaForm(form, si) {
+    Array.prototype.forEach.call(form.querySelectorAll('input'), function (i) { i.readOnly = si; });
+    form.dataset.occupato = si ? '1' : '';
+    Array.prototype.forEach.call(form.querySelectorAll('button'), function (b) { b.setAttribute('aria-disabled', si ? 'true' : 'false'); });
+  }
+
   async function salvaFiglio(ev) {
     ev.preventDefault();
     var form = ev.currentTarget;
@@ -202,13 +237,13 @@
     messaggio('msg-figlio', '');
     var esito = leggiFiglio(form);
     if (esito.errore) { messaggio('msg-figlio', esito.errore, 'errore'); esito.campo.focus(); return; }
-    form.dataset.occupato = '1';
-    var btn = form.querySelector('button[type=submit]');
-    btn.setAttribute('aria-disabled', 'true');
+    var g = gen, id = inModifica;   // copie locali: non cambiano se l'utente apre un altro figlio
+    bloccaForm(form, true);
     try {
-      var r = inModifica
-        ? await db.from('figlio').update(esito.riga).eq('id', inModifica).select('id')
+      var r = id
+        ? await db.from('figlio').update(esito.riga).eq('id', id).select('id')
         : await db.from('figlio').insert(esito.riga).select('id');
+      if (g !== gen) return;
       if (r.error) throw r.error;
       if (!r.data || !r.data.length) {
         // Aggiornamento rifiutato dalla RLS: l'iscrizione e' gia' inviata.
@@ -216,13 +251,13 @@
         return;
       }
       $('figlio-dialog').close();
-      messaggio('msg-figli', inModifica ? 'Dati aggiornati.' : 'Figlio aggiunto.', 'ok');
+      messaggio('msg-figli', id ? 'Dati aggiornati.' : 'Figlio aggiunto.', 'ok');
       await carica();
+      if (g === gen) focusMessaggio();
     } catch (e) {
-      messaggio('msg-figlio', 'Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
+      if (g === gen) messaggio('msg-figlio', 'Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
     } finally {
-      form.dataset.occupato = '';
-      btn.setAttribute('aria-disabled', 'false');
+      bloccaForm(form, false);
     }
   }
 
@@ -239,11 +274,13 @@
 
   async function elimina() {
     var btn = $('elimina-conferma');
-    if (!daEliminare || btn.dataset.inCorso) return;
+    var f = daEliminare, g = gen;
+    if (!f || btn.dataset.inCorso) return;
     btn.dataset.inCorso = '1';
     btn.setAttribute('aria-disabled', 'true');
     try {
-      var r = await db.rpc('elimina_figlio', { p_figlio: daEliminare.id });
+      var r = await db.rpc('elimina_figlio', { p_figlio: f.id });
+      if (g !== gen) return;
       if (r.error) {
         var testo = r.error.code === '22023'
           ? 'Non si può eliminare: c\'è un\'iscrizione di questa stagione già inviata (anche se ritirata). Si potrà fare dopo il cambio di stagione.'
@@ -253,11 +290,12 @@
         return;
       }
       $('elimina-dialog').close();
-      messaggio('msg-figli', 'Figlio eliminato.', 'ok');
       daEliminare = null;
+      messaggio('msg-figli', f.nome + ' è stato eliminato.', 'ok');
       await carica();
+      if (g === gen) focusMessaggio();
     } catch (e) {
-      messaggio('msg-elimina', 'Eliminazione non riuscita. Riprova tra poco.', 'errore');
+      if (g === gen) messaggio('msg-elimina', 'Eliminazione non riuscita. Riprova tra poco.', 'errore');
     } finally {
       btn.dataset.inCorso = '';
       btn.setAttribute('aria-disabled', 'false');
@@ -265,21 +303,44 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Collegamenti
+  // Ingresso, uscita, collegamenti
   // ---------------------------------------------------------------------------
-  document.addEventListener('isc:area', function (ev) {
-    db = ev.detail.db;
+  function svuota() {
+    gen++;
+    utenteCaricato = null;
+    famigliaCompleta = false;
+    stagione = null;
     figli = [];
+    inModifica = null;
+    daEliminare = null;
+    ['figlio-dialog', 'elimina-dialog'].forEach(function (d) { if ($(d).open) $(d).close(); });
+    $('form-figlio').reset();
+    messaggio('msg-figli', '');
+    messaggio('msg-figlio', '');
+    messaggio('msg-elimina', '');
+    $('stagione-banner').hidden = true;
     $('figli-lista').replaceChildren(el('p', { class: 'isc-vuoto' }, 'Caricamento…'));
+  }
+
+  document.addEventListener('isc:area', function (ev) {
+    // Stesso utente gia' caricato (es. ritorno dalla nuova password): niente ricarica.
+    if (utenteCaricato === ev.detail.utente.id) return;
+    svuota();
+    db = ev.detail.db;
+    utenteCaricato = ev.detail.utente.id;
     carica();
   });
+  document.addEventListener('isc:uscita', svuota);
   document.addEventListener('isc:famiglia', function (ev) { famigliaCompleta = !!ev.detail.completo; });
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!$('form-figlio')) return;
     $('form-figlio').addEventListener('submit', salvaFiglio);
-    $('figlio-annulla').addEventListener('click', function () { $('figlio-dialog').close(); });
-    $('elimina-annulla').addEventListener('click', function () { $('elimina-dialog').close(); });
+    $('figlio-annulla').addEventListener('click', function () { if (!$('form-figlio').dataset.occupato) $('figlio-dialog').close(); });
+    $('elimina-annulla').addEventListener('click', function () { if (!$('elimina-conferma').dataset.inCorso) $('elimina-dialog').close(); });
     $('elimina-conferma').addEventListener('click', elimina);
+    // Niente Escape mentre una richiesta e' in corso. Review E34 5.3 B6.
+    $('figlio-dialog').addEventListener('cancel', function (e) { if ($('form-figlio').dataset.occupato) e.preventDefault(); });
+    $('elimina-dialog').addEventListener('cancel', function (e) { if ($('elimina-conferma').dataset.inCorso) e.preventDefault(); });
   });
 })();

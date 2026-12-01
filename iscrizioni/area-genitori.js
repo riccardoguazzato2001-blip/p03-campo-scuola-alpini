@@ -137,6 +137,8 @@
   function aggiorna(session) {
     var uid = session ? session.user.id : null;
     if (uid !== utenteMostrato) {
+      // Cambio o uscita dell'utente: i moduli dell'area si svuotano subito (niente dati del precedente).
+      if (utenteMostrato) document.dispatchEvent(new CustomEvent('isc:uscita'));
       utenteMostrato = uid;
       $('area-email').textContent = uid ? (session.user.email || '') : '';
       $('conferma-email').textContent = uid ? (session.user.email || '') : '';

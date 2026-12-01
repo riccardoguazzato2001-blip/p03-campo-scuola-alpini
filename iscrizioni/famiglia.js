@@ -10,6 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var db = null;
   var utenteId = null;
+  var gen = 0;   // generazione: cambia a ogni ingresso e uscita di un utente
   var ANAG = ['data_nascita', 'luogo_nascita', 'provincia_nascita', 'indirizzo', 'cap', 'comune', 'provincia'];
   var COLONNE = ['nome', 'cognome', 'codice_fiscale', 'telefono'];
   var G2 = ['nome', 'cognome', 'telefono', 'email', 'codice_fiscale'];
@@ -118,27 +119,36 @@
     messaggio('');
     var esito = leggi(f);
     if (esito.errore) { messaggio(esito.errore, 'errore'); esito.campo.focus(); return; }
-    f.dataset.occupato = '1';
-    var btn = f.querySelector('button[type=submit]');
-    btn.setAttribute('aria-disabled', 'true');
+    var g = gen, id = utenteId;
+    blocca(f, true);
     try {
-      var r = await db.from('genitore').update(esito.riga).eq('id', utenteId).select('nome, cognome, codice_fiscale, telefono, anagrafica, genitore2');
+      var r = await db.from('genitore').update(esito.riga).eq('id', id).select('nome, cognome, codice_fiscale, telefono, anagrafica, genitore2');
+      if (g !== gen) return;
       if (r.error) throw r.error;
       if (!r.data || !r.data.length) throw new Error('nessuna riga aggiornata');
       riempi(r.data[0]);
       mostraStato(completo(r.data[0]));
       messaggio('Dati della famiglia salvati.', 'ok');
     } catch (e) {
-      messaggio('Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
+      if (g === gen) messaggio('Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
     } finally {
-      f.dataset.occupato = '';
-      btn.setAttribute('aria-disabled', 'false');
+      blocca(f, false);
     }
   }
 
+  // Durante il salvataggio i campi sono in sola lettura: la risposta non cancella
+  // quello che il genitore scriverebbe nel frattempo. Review E34 5.2 B7.
+  function blocca(f, si) {
+    Array.prototype.forEach.call(f.querySelectorAll('input'), function (i) { i.readOnly = si; });
+    f.dataset.occupato = si ? '1' : '';
+    f.querySelector('button[type=submit]').setAttribute('aria-disabled', si ? 'true' : 'false');
+  }
+
   async function carica() {
+    var g = gen;
     messaggio('');
     var r = await db.from('genitore').select('nome, cognome, codice_fiscale, telefono, anagrafica, genitore2').eq('id', utenteId).maybeSingle();
+    if (g !== gen) return; // nel frattempo e' entrato un altro utente. Review E34 5.2 M1.
     if (r.error) {
       messaggio('Non riesco a caricare i dati della famiglia. Ricarica la pagina.', 'errore');
       $('famiglia').open = true;
@@ -148,12 +158,24 @@
     mostraStato(completo(r.data));
   }
 
+  function svuota() {
+    gen++;
+    utenteId = null;
+    riempi(null);
+    messaggio('');
+    $('famiglia').open = false;
+    $('profilo-incompleto').hidden = true;
+  }
+
   document.addEventListener('isc:area', function (ev) {
+    // Stesso utente gia' caricato: non cancellare modifiche non salvate. Review E34 5.3 B10.
+    if (utenteId === ev.detail.utente.id) return;
+    svuota();
     db = ev.detail.db;
     utenteId = ev.detail.utente.id;
-    riempi(null);
     carica();
   });
+  document.addEventListener('isc:uscita', svuota);
 
   document.addEventListener('DOMContentLoaded', function () {
     var f = $('form-famiglia');
