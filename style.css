@@ -2669,3 +2669,22 @@ body[data-iscrizioni-chiusa="true"] .avviso-iscrizioni-chiuse-testo { display: b
 .isc-msg:empty { padding: 0; margin: 0; background: none; }
 .isc-btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .isc-link-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-primary); text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* Area genitori (task S5 5.2): sezioni apribili e modulo dati famiglia */
+.isc-sezione { margin-top: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); }
+.isc-sezione > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-height: 52px; padding: 0.75rem 1rem; cursor: pointer; list-style: none;
+}
+.isc-sezione > summary::-webkit-details-marker { display: none; }
+.isc-sezione > summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--color-primary); }
+.isc-sezione[open] > summary::after { content: "\2212"; }
+.isc-sezione > summary:focus-visible { outline: 3px solid var(--isc-focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.isc-sezione__titolo { margin-right: auto; font: 700 var(--fs-md)/1.2 var(--font-heading); color: var(--color-text); }
+.isc-sezione > form { padding: 0 1rem 1.25rem; }
+.isc-form fieldset { margin: 0 0 var(--space-sm); padding: 0; border: 0; min-width: 0; }
+.isc-form legend { margin-bottom: 0.4rem; padding: 0; font: 700 var(--fs-base)/1.3 var(--font-heading); color: var(--color-primary-dark); }
+.isc-form fieldset > .isc-aiuto { margin: 0 0 0.6rem; font-size: var(--fs-sm); }
+.isc-form--colonne fieldset { display: grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.isc-form--colonne fieldset > legend, .isc-form--colonne fieldset > .isc-aiuto, .isc-form__largo { grid-column: 1 / -1; }
+.isc-form--colonne .isc-btn { width: auto; justify-self: start; }

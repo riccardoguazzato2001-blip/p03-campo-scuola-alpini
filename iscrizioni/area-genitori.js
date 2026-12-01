@@ -149,7 +149,11 @@
     if (daConfermareUid === uid) { mostra('vista-conferma-identita'); return; }
     if (recuperoAttivo(uid)) { mostra('vista-nuova-password'); return; }
     if (eStaff(session)) { mostra('vista-staff'); return; }
-    mostra('vista-area');
+    if (vistaAttiva !== 'vista-area') {
+      mostra('vista-area');
+      // I moduli dell'area (profilo, figli) si caricano a ogni ingresso nell'area.
+      document.dispatchEvent(new CustomEvent('isc:area', { detail: { db: db, utente: session.user } }));
+    }
   }
 
   // ---------------------------------------------------------------------------

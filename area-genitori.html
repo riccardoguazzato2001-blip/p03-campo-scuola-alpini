@@ -172,9 +172,42 @@
         <div class="isc-area__utente"><span id="area-email"></span><button type="button" class="isc-btn isc-btn-secondary" data-esci>Esci</button></div>
       </div>
       <p id="msg-area" class="isc-msg" role="status"></p>
+      <p id="profilo-incompleto" class="isc-banner" hidden>Prima di iscrivere i figli completa i dati della famiglia qui sotto.</p>
       <div id="area-contenuto">
         <p class="isc-vuoto">Qui troverai i tuoi figli e le loro iscrizioni.</p>
       </div>
+
+      <details id="famiglia" class="isc-sezione">
+        <summary><span class="isc-sezione__titolo">Dati della famiglia</span> <span id="famiglia-stato" class="isc-badge isc-badge--bozza">Da completare</span></summary>
+        <form id="form-famiglia" class="isc-form isc-form--colonne" novalidate>
+          <fieldset>
+            <legend>Genitore che segue l'iscrizione</legend>
+            <p class="isc-aiuto">È il titolare dell'account. L'email è quella con cui accedi.</p>
+            <label>Nome<input type="text" name="nome" autocomplete="given-name" maxlength="80" required></label>
+            <label>Cognome<input type="text" name="cognome" autocomplete="family-name" maxlength="80" required></label>
+            <label>Codice fiscale<input type="text" name="codice_fiscale" maxlength="16" autocapitalize="characters" spellcheck="false" required></label>
+            <label>Data di nascita<input type="date" name="data_nascita" autocomplete="bday" required></label>
+            <label>Luogo di nascita<input type="text" name="luogo_nascita" maxlength="80" required></label>
+            <label>Provincia di nascita <span class="isc-aiuto">sigla, oppure EE se all'estero</span><input type="text" name="provincia_nascita" maxlength="2" autocapitalize="characters" required></label>
+            <label>Telefono<input type="tel" name="telefono" autocomplete="tel" maxlength="30" required></label>
+            <label class="isc-form__largo">Indirizzo di residenza <span class="isc-aiuto">via e numero civico</span><input type="text" name="indirizzo" autocomplete="street-address" maxlength="120" required></label>
+            <label>CAP<input type="text" name="cap" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+            <label>Comune<input type="text" name="comune" autocomplete="address-level2" maxlength="80" required></label>
+            <label>Provincia<input type="text" name="provincia" autocomplete="address-level1" maxlength="2" autocapitalize="characters" required></label>
+          </fieldset>
+          <fieldset>
+            <legend>Secondo genitore <span class="isc-aiuto">(facoltativo, senza accesso all'area)</span></legend>
+            <p class="isc-aiuto">Serve per la seconda firma del regolamento. Se lo compili, nome, cognome e telefono sono obbligatori.</p>
+            <label>Nome<input type="text" name="g2_nome" maxlength="80"></label>
+            <label>Cognome<input type="text" name="g2_cognome" maxlength="80"></label>
+            <label>Telefono<input type="tel" name="g2_telefono" maxlength="30"></label>
+            <label>Email<input type="email" name="g2_email" maxlength="120"></label>
+            <label>Codice fiscale<input type="text" name="g2_codice_fiscale" maxlength="16" autocapitalize="characters" spellcheck="false"></label>
+          </fieldset>
+          <p id="msg-famiglia" class="isc-msg" role="alert"></p>
+          <button type="submit" class="isc-btn isc-btn-primary">Salva i dati della famiglia</button>
+        </form>
+      </details>
     </section>
   </div>
 </main>
@@ -230,6 +263,7 @@
 <script src="iscrizioni/vendor/supabase-2.119.0.js" defer></script>
 <script src="iscrizioni/config.js?v=b7366dd" defer></script>
 <script src="iscrizioni/avatar.js?v=b7366dd" defer></script>
+<script src="iscrizioni/famiglia.js?v=b7366dd" defer></script>
 <script src="iscrizioni/area-genitori.js?v=b7366dd" defer></script>
 </body>
 </html>
