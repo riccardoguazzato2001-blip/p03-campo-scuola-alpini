@@ -572,8 +572,12 @@
   // ritorno sul passo 7) e messaggi, avanzamento e file aperti non devono perdersi. Review E34 5.5 B3.
   var righe = {};
   function statoRiga(tipo) {
-    if (!righe[tipo]) righe[tipo] = { occupato: false, vedendo: false, testo: '', errore: false, fase: '', progresso: null, apri: null, ui: null };
+    if (!righe[tipo]) righe[tipo] = { gen: 0, occupato: false, vedendo: false, testo: '', errore: false, fase: '', progresso: null, apri: null, ui: null };
     return righe[tipo];
+  }
+  function chiudiVista(r) {
+    if (r.apri) URL.revokeObjectURL(r.apri.url);
+    r.apri = null;
   }
   function inCorso() {
     return Object.keys(righe).some(function (t) { return righe[t].occupato; });
@@ -625,7 +629,8 @@
       var c = r.corpo || {};
       documenti = documenti.filter(function (x) { return x.tipo !== tipo; });
       documenti.push({ id: c.id, tipo: tipo, caricato: true, stato_verifica: c.stato_verifica || 'da_verificare', nota: null });
-      statoRiga(tipo).apri = null;
+      statoRiga(tipo).gen++;   // un "Vedi" ancora in volo mostrerebbe il file vecchio (review E34 5.5 N1)
+      chiudiVista(statoRiga(tipo));
       riga.occupato(false);
       riga.stato('Caricato' + (pronto.pagine > 1 ? ' (' + pronto.pagine + ' pagine)' : '') + '.');
       if (passo === 7) disegnaDocumenti();
@@ -642,12 +647,15 @@
     var U = window.ISC_UPLOAD;
     var r = statoRiga(d.tipo), riga = rigaDi(d.tipo);
     if (r.vedendo) return;
+    if (r.occupato) return riga.stato('Attendi la fine del caricamento, poi riprova.', true);
     r.vedendo = true;
+    var gen = r.gen;
     riga.stato('Apro il file…');
     try {
       var token = await tokenAttuale();
       var blob = await U.scarica({ workerUrl: cfg.workerUrl, token: token, documento: d.id });
-      if (r.apri) URL.revokeObjectURL(r.apri.url);
+      if (gen !== r.gen) return riga.stato('');   // nel frattempo il file e' stato sostituito
+      chiudiVista(r);
       r.apri = { url: URL.createObjectURL(blob), pdf: blob.type === 'application/pdf' };
       riga.stato(r.apri.pdf ? 'File pronto: tocca "Apri il PDF".' : '');
     } catch (e) {
@@ -691,7 +699,7 @@
       input.addEventListener('change', function () {
         var files = Array.prototype.slice.call(input.files || []);
         input.value = '';   // si puo' riscegliere lo stesso file dopo un errore
-        if (!files.length || r.occupato) return;
+        if (!files.length) return;
         caricaDocumento(tipo, files);
       });
       azioni.appendChild(input);
@@ -710,7 +718,7 @@
 
     r.ui = {
       mostra: function () {
-        li.setAttribute('aria-busy', r.occupato ? 'true' : 'false');
+        li.dataset.occupato = r.occupato ? 'true' : 'false';
         if (lab) lab.classList.toggle('isc-doc__carica--occupato', r.occupato);
         barra.hidden = r.progresso == null;
         if (r.progresso != null) {
@@ -721,12 +729,22 @@
         fase.textContent = r.fase;
         if (msg.textContent !== r.testo) msg.textContent = r.testo;
         msg.classList.toggle('isc-doc__stato--errore', r.errore);
-        if (!r.apri) { vista.replaceChildren(); return; }
-        if (vista.firstChild && vista.firstChild.dataset.url === r.apri.url) return;
+        if (!r.apri) { vista.replaceChildren(); delete vista.dataset.url; return; }
+        if (vista.dataset.url === r.apri.url) return;
+        vista.dataset.url = r.apri.url;
         var nodo = r.apri.pdf
-          ? el('a', { href: r.apri.url, download: tipo + '.pdf', class: 'isc-btn isc-btn-secondary', 'data-url': r.apri.url }, 'Apri il PDF')
-          : el('img', { src: r.apri.url, alt: 'Anteprima: ' + x[1], class: 'isc-doc__anteprima', 'data-url': r.apri.url });
-        vista.replaceChildren(nodo);
+          ? el('a', { href: r.apri.url, download: tipo + '.pdf', class: 'isc-btn isc-btn-secondary' }, 'Apri il PDF')
+          : el('img', { src: r.apri.url, alt: 'Anteprima: ' + x[1], class: 'isc-doc__anteprima' });
+        // Un documento di un minore non resta a schermo senza un modo per toglierlo (N2).
+        var nascondi = el('button', { type: 'button', class: 'isc-link-btn', 'aria-describedby': idTesto }, 'Nascondi');
+        nascondi.addEventListener('click', function () {
+          chiudiVista(r);
+          r.testo = '';
+          r.ui.mostra();
+          var v = li.querySelector('.isc-doc__vedi');
+          if (v) v.focus({ preventScroll: true });
+        });
+        vista.replaceChildren(nodo, nascondi);
       }
     };
     // Il testo della regione live si scrive dopo l'inserimento nel DOM, altrimenti spesso non si legge (B4).

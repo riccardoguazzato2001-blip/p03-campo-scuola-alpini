@@ -2588,7 +2588,7 @@ body[data-iscrizioni-chiusa="true"] .avviso-iscrizioni-chiuse-testo { display: b
 .isc-doc__carica--occupato { opacity: 0.6; cursor: progress; }
 .isc-checklist .isc-doc__fase { flex-basis: 100%; padding-left: 1.7rem; font-size: var(--fs-sm); color: var(--color-text-muted); }
 .isc-checklist .isc-doc__fase:empty, .isc-checklist .isc-doc__vista:empty { display: none; }
-.isc-checklist .isc-doc__vista { flex-basis: 100%; padding-left: 1.7rem; margin-top: 0.4rem; }
+.isc-checklist .isc-doc__vista { flex-basis: 100%; padding-left: 1.7rem; margin-top: 0.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .isc-doc__anteprima { display: block; max-width: min(100%, 320px); max-height: 320px; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
 
 /* Stepper del wizard */

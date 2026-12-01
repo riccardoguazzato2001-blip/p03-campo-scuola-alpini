@@ -100,6 +100,7 @@
   var TEMPO_LIBRERIA = 30000;
   var A4 = [210, 297];
   var MARGINE = 5;
+  var TEMPO_SERVER = 90000;  // dopo l'ultimo byte: il Worker scrive su R2 e registra nel DB (avvio a freddo)
   var TEMPO_FERMO = 30000;   // invio annullato dopo 30 s senza avanzamento (non a tempo totale: reti lente)
   var TEMPO_DOWNLOAD = 60000;
 
@@ -217,8 +218,9 @@
       x.open('POST', o.workerUrl + '/upload?iscrizione=' + encodeURIComponent(o.iscrizione) + '&tipo=' + encodeURIComponent(o.tipo));
       x.setRequestHeader('Authorization', 'Bearer ' + o.token);
       var fermo = null;
-      var arma = function () { clearTimeout(fermo); fermo = setTimeout(function () { x.abort(); }, TEMPO_FERMO); };
+      var arma = function (ms) { clearTimeout(fermo); fermo = setTimeout(function () { x.abort(); }, ms || TEMPO_FERMO); };
       x.upload.onprogress = function (e) { arma(); if (o.onProgresso && e.lengthComputable) o.onProgresso(e.loaded / e.total); };
+      x.upload.onload = function () { arma(TEMPO_SERVER); };   // review E34 5.5 N3
       x.onloadend = function () { clearTimeout(fermo); };
       x.onload = function () {
         var corpo = null;
