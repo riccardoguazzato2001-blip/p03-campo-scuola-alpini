@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="it" class="no-js">
+<head>
+<!-- Durata: LEGATO-A:area-iscrizioni-2027 (task S5 5.4). Wizard di iscrizione per figlio: si arriva dalla card del figlio in area-genitori.html. -->
+<script>document.documentElement.classList.remove("no-js");document.documentElement.classList.add("js");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iscrizione al campo — Campo Scuola Giovani Alpini di Almenno San Bartolomeo</title>
+<meta name="description" content="Modulo di iscrizione al Campo Scuola Giovani Alpini di Almenno San Bartolomeo, area riservata ai genitori.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9h4+QNjOt3CgNFpdn6iqbeII0Hyi4PqjGT1QhTZFYlc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://iqfnjybpjuowuzhgcgch.supabase.co https://vemkkdwlijkdnwxiqktj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#1f4d34">
+<!-- Niente cookie-consent.js qui: niente Google Analytics ne' Google Fonts in una pagina che
+     riceve i token di accesso nell'URL e mostra dati di minori. Nessun cookie, nessun banner. -->
+<link rel="icon" type="image/png" href="foto/sito/logo-ufficiale-web.png">
+<link rel="apple-touch-icon" href="foto/sito/logo-ufficiale-web.png">
+<link rel="stylesheet" href="style.css?v=f95c762">
+</head>
+<body class="pagina-area-genitori pagina-area-iscrizione">
+
+<header class="navbar">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <img src="foto/sito/logo-ufficiale-web.png" alt="Logo Campo Scuola Giovani Alpini ASB" class="brand-mark">
+      <span class="brand-text">Campo Scuola<br><small>Giovani Alpini ASB</small></span>
+    </a>
+    <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="site-menu">
+      <span class="nav-trigger__label" aria-hidden="true">
+        <span class="nav-trigger__word">Menu</span>
+        <span class="nav-trigger__word nav-trigger__word--alt">Chiudi</span>
+      </span>
+      <span class="nav-trigger__sr">Apri il menu di navigazione</span>
+      <span class="nav-trigger__icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="currentColor" focusable="false" aria-hidden="true">
+          <path d="M7.333 16V0h1.334v16z"></path>
+          <path d="M16 8.667H0V7.333h16z"></path>
+        </svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<div class="nav-overlay" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu di navigazione" tabindex="-1" hidden>
+  <div class="nav-overlay__panels" aria-hidden="true">
+    <span class="nav-overlay__panel"></span>
+    <span class="nav-overlay__panel"></span>
+    <span class="nav-overlay__panel"></span>
+  </div>
+  <div class="nav-overlay__motifs" aria-hidden="true">
+    <svg class="nav-motif" data-motif="1" viewBox="0 0 400 400" focusable="false"><use href="nav-motifs.svg#motif-cresta"></use></svg>
+    <svg class="nav-motif" data-motif="2" viewBox="0 0 400 400" focusable="false"><use href="nav-motifs.svg#motif-curve"></use></svg>
+    <svg class="nav-motif" data-motif="3" viewBox="0 0 400 400" focusable="false"><use href="nav-motifs.svg#motif-stella"></use></svg>
+    <svg class="nav-motif" data-motif="4" viewBox="0 0 400 400" focusable="false"><use href="nav-motifs.svg#motif-bussola"></use></svg>
+  </div>
+  <div class="nav-overlay__inner">
+    <nav class="nav-overlay__nav" aria-label="Pagine del sito">
+      <ul class="nav-menu">
+        <li class="nav-menu__item" style="--i:0"><a href="index.html" data-motif="1"><span>Home</span></a></li>
+        <li class="nav-menu__item" style="--i:1"><a href="il-campo.html" data-motif="2"><span>Il Campo</span></a></li>
+        <li class="nav-menu__item" style="--i:2"><a href="calendario.html" data-motif="3"><span>Calendario</span></a></li>
+        <li class="nav-menu__item" style="--i:3"><a href="galleria.html" data-motif="4"><span>Galleria</span></a></li>
+        <li class="nav-menu__item" style="--i:4"><a href="merch.html" data-motif="1"><span>Merchandising</span></a></li>
+        <li class="nav-menu__item" style="--i:5"><a href="sponsor.html" data-motif="2"><span>Sponsor</span></a></li>
+        <li class="nav-menu__item" style="--i:6"><a href="faq.html" data-motif="3"><span>FAQ</span></a></li>
+        <li class="nav-menu__item" style="--i:7"><a href="contatti.html" data-motif="4"><span>Contatti</span></a></li>
+      </ul>
+    </nav>
+    <div class="nav-overlay__secondary">
+      <a class="nav-contact" href="mailto:camposcuolaasb24@gmail.com">camposcuolaasb24@gmail.com</a>
+      <a class="nav-contact" href="tel:+393421907958">342 1907958</a>
+      <div class="nav-social">
+        <a href="https://www.facebook.com/camposcuolagiovanialpini/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.25-1.5 1.55-1.5H17V3.7C16.6 3.6 15.5 3.5 14.2 3.5c-2.6 0-4.4 1.6-4.4 4.5v2.9H7v3.1h2.8V21h3.7z"></path></svg></a>
+        <a href="https://www.instagram.com/campoalpini.almennosb/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="3.5"></circle><circle cx="17.5" cy="6.5" r="1"></circle></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="isc-area" id="contenuto">
+  <div class="container isc-area__box isc-wiz">
+    <p class="isc-banner isc-banner--ambiente" id="banner-ambiente" hidden></p>
+    <noscript><p class="isc-banner">Per usare l'area iscrizioni serve JavaScript attivo nel browser.</p></noscript>
+
+    <section id="vista-caricamento" class="isc-pannello" aria-live="polite">
+      <p>Caricamento…</p>
+    </section>
+
+    <section id="vista-errore" class="isc-pannello" hidden>
+      <h2>Iscrizione non disponibile</h2>
+      <p id="errore-testo"></p>
+      <p><a class="isc-btn isc-btn-secondary" href="area-genitori.html">Torna all'area genitori</a></p>
+    </section>
+
+    <section id="vista-wizard" hidden>
+      <div class="isc-wiz__testa">
+        <div>
+          <p class="isc-wiz__torna"><a href="area-genitori.html">← Area genitori</a></p>
+          <h1 class="isc-area__titolo" id="wiz-titolo" tabindex="-1">Iscrizione al campo</h1>
+        </div>
+        <p class="isc-wiz__salvataggio" id="stato-salvataggio" role="status" aria-live="polite"></p>
+      </div>
+      <p class="isc-banner" id="banner-sola-lettura" hidden></p>
+
+      <nav aria-label="Passi dell'iscrizione">
+        <ol class="isc-stepper isc-wiz__stepper" id="stepper"></ol>
+        <p class="isc-stepper__mobile" id="stepper-mobile"></p>
+      </nav>
+
+      <form id="form-iscrizione" class="isc-wiz__form" novalidate>
+
+        <!-- ============================================================
+             PASSO 1 — Dati anagrafici dell'allievo (pag. 3 del cartaceo, campi 1-14)
+             ============================================================ -->
+        <section class="isc-passo" data-passo="1" data-titolo="Allievo" aria-labelledby="passo-1-titolo" hidden>
+          <h2 id="passo-1-titolo" class="isc-passo__titolo" tabindex="-1">Dati dell'allievo</h2>
+
+          <details class="mod-intro isc-wiz__lettera" id="lettera-guida">
+            <summary>Guida per l'iscrizione alla <span data-testo="edizione"></span>ª Edizione del Campo Scuola Giovani Alpini <span data-testo="anno"></span></summary>
+            <p><strong>Carissimi Genitori,</strong> siamo lieti di allegare i moduli d'iscrizione al Camposcuola. Vi suggeriamo di seguire questi punti oltre alla compilazione dettagliata del modulo:</p>
+            <ol>
+              <li>Il modulo d'iscrizione <span data-testo="anno"></span>, per essere accettato, dovrà essere inviato completamente compilato — meglio ancora se già con i documenti allegati richiesti — via email; se per forza maggiore mancasse qualche documento, avrete tempo di inviarcelo entro e non oltre il <strong data-testo="scadenza"></strong>. L'accettazione dell'allievo avverrà solo dopo aver soddisfatto:
+                <ul>
+                  <li>presa visione, verifica e accettazione dei certificati sanitari richiesti da parte del nostro responsabile Sanitario (senza questa verifica non possiamo procedere e l'iscrizione resterà in sospeso);</li>
+                  <li>disponibilità dei posti in tenda;</li>
+                  <li>pagamento del contributo, da versare con bonifico entro e non oltre il <span data-testo="scadenza"></span>, oppure in presenza presso la sede del campo scuola <strong><span data-testo="presenza"></span> (abbiamo il POS)</strong>.</li>
+                </ul>
+              </li>
+              <li>Le iscrizioni devono avvenire solo online; le date sopraindicate riguardano unicamente il versamento del contributo. Per necessità tecnico-operative: cellulare <strong>342 190 7958</strong> — tel. fisso al Campo <strong>342 1092306</strong>. Tutto va inviato a <a href="mailto:camposcuolaasb24@gmail.com">camposcuolaasb24@gmail.com</a>. Per chi avesse bisogno di fattura: <strong>aggiungere il 22% di IVA</strong> al valore del contributo.</li>
+              <li>Dopo l'invio: riceverete a stretto giro un "ok ricevuto" (se non arriva dopo qualche giorno, chiamateci: potrebbe esserci un problema con la posta elettronica). Dopo un tempo variabile per la trascrizione delle domande, agli allievi accettati invieremo: conferma di iscrizione, Guida al Camposcuola <span data-testo="anno"></span>, elenco abbigliamento e attrezzature <span data-testo="anno"></span>. Per gli allievi non accettati o in lista d'attesa invieremo comunque una comunicazione.</li>
+              <li>Il pagamento dell'Album fotografico online avviene assieme al contributo per l'iscrizione.</li>
+              <li>Il modulo d'iscrizione è strettamente personale e non va inoltrato ad altri: chi volesse partecipare deve scaricarlo da <a href="https://www.gruppoalpiniasb.it" target="_blank" rel="noopener">www.gruppoalpiniasb.it</a> (disponibile dal 1° febbraio <span data-testo="anno"></span>) o richiederlo via email.</li>
+            </ol>
+            <div class="mod-highlight">
+              <strong>P.S. — Un contatto riservato.</strong> Come per gli scorsi anni, mettiamo a disposizione <strong>Daniela Valsecchi</strong> per comunicazioni ed informazioni riservate necessarie per valutare l'iscrizione di vostro figlio/a. È importante condividere informazioni di tipo medico (patologie, farmaci, patologie pregresse), relazionali, fatiche emotive, necessità particolari o paure che meritano attenzione per un miglior soggiorno al Camposcuola. Daniela condividerà queste informazioni solo con i responsabili, lo staff educativo e il dott. Nicola Gaffuri, per individuare strategie educative corrette, garantendo l'assoluta privacy.<br>
+              Contatti: <a href="mailto:azzurradani@gmail.com">azzurradani@gmail.com</a> · 347 1896109 (inviare prima un messaggio con nome, cognome e richiesta di appuntamento telefonico).
+            </div>
+            <p class="isc-wiz__firma-lettera">Con i migliori saluti, <span data-testo="firma_lettera"></span></p>
+          </details>
+
+          <div class="mod-grid isc-wiz__griglia-top">
+            <div class="mod-field">
+              <label for="turno-org">Turno <em>(a cura dell'organizzazione)</em></label>
+              <input type="text" id="turno-org" readonly placeholder="assegnato dall'organizzazione">
+            </div>
+            <div class="mod-field">
+              <label for="tenda-org">N. di tenda <em>(a cura dell'organizzazione)</em></label>
+              <input type="text" id="tenda-org" readonly placeholder="assegnato dall'organizzazione">
+            </div>
+          </div>
+          <div class="mod-green-title-box">Dati anagrafici dell'allievo (in stampatello)</div>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="cognome-allievo">Cognome</label>
+              <input type="text" id="cognome-allievo" data-campo="f:cognome" data-obbl maxlength="80" autocomplete="off">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="nome-allievo">Nome</label>
+              <input type="text" id="nome-allievo" data-campo="f:nome" data-obbl maxlength="80" autocomplete="off">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="via">Via</label>
+              <input type="text" id="via" data-campo="fa:via" data-obbl maxlength="120" data-pre="gen_indirizzo">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="citta-residenza">Città</label>
+              <input type="text" id="citta-residenza" data-campo="fa:citta" data-obbl maxlength="80" data-pre="gen_comune">
+            </div>
+            <div class="mod-field">
+              <label for="cap">CAP</label>
+              <input type="text" id="cap" data-campo="fa:cap" data-obbl data-tipo="cap" inputmode="numeric" maxlength="5" data-pre="gen_cap">
+            </div>
+            <div class="mod-field">
+              <label for="provincia">Prov.</label>
+              <input type="text" id="provincia" data-campo="fa:provincia" data-obbl data-tipo="prov" maxlength="2" class="isc-maiuscolo" data-pre="gen_provincia">
+            </div>
+            <fieldset class="mod-field mod-full isc-wiz__gruppo" data-gruppo="f:sesso">
+              <legend class="mod-field-label">Sesso</legend>
+              <div class="mod-radio-row">
+                <label class="mod-radio"><input type="radio" name="sesso" value="M" data-campo="f:sesso" data-obbl> Maschio</label>
+                <label class="mod-radio"><input type="radio" name="sesso" value="F" data-campo="f:sesso"> Femmina</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="mod-photo-row">
+            <div>
+              <span class="mod-field-label">Foto recente</span>
+              <p class="mod-legal" style="margin-bottom:0;">Nel caso non l'abbiate come fototessera, fatela voi con il cellulare e allegatela ai documenti che ci invierete.</p>
+              <p class="isc-aiuto">La foto si carica al passo <a href="#" data-vai-passo="7">Documenti</a>.</p>
+            </div>
+          </div>
+          <div class="mod-icon-row">
+            <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M32 8 L8 24 L20 42 L30 34 L30 92 L70 92 L70 34 L80 42 L92 24 L68 8 Q50 22 32 8 Z"/></svg>
+            <div class="mod-field">
+              <label for="taglia">Inserire la taglia o l'età che dimostra</label>
+              <input type="text" id="taglia" data-campo="d:taglia" data-obbl maxlength="40">
+            </div>
+          </div>
+
+          <p class="mod-legal mt-sm"><strong>NB:</strong> per chi avesse già frequentato il Campo negli anni precedenti è invitato a presentarsi il primo giorno di inizio campo in divisa completa o almeno con quello che possiede. Nel caso la divisa non fosse più idonea per ragioni di taglia verrà sostituita con una nuova.</p>
+
+          <div class="mod-field mod-full isc-wiz__riquadro">
+            <label for="anni-precedenti">Ha frequentato il Campo negli anni</label>
+            <input type="text" id="anni-precedenti" data-campo="d:anni_precedenti" maxlength="80" placeholder="Es. 2024, 2025 — lascia vuoto se è la prima volta">
+          </div>
+
+          <div class="isc-wiz__tabella-scroll">
+            <table class="mod-table isc-wiz__tabella">
+              <thead><tr><th scope="col">Telefoni ed email per comunicazioni d'emergenza</th><th scope="col">Rif. genitore o grado di parentela</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><input type="tel" id="tel-emergenza-1" aria-label="Telefono di emergenza 1" data-campo="d:tel_emergenza_1" data-obbl data-tipo="tel" maxlength="30" data-pre="gen_telefono"></td>
+                  <td><input type="text" id="parentela-1" aria-label="Riferimento o parentela del telefono 1" data-campo="d:parentela_1" data-obbl maxlength="40"></td>
+                </tr>
+                <tr>
+                  <td><input type="tel" id="tel-emergenza-2" aria-label="Telefono di emergenza 2" data-campo="d:tel_emergenza_2" data-tipo="tel" maxlength="30" data-pre="g2_telefono"></td>
+                  <td><input type="text" id="parentela-2" aria-label="Riferimento o parentela del telefono 2" data-campo="d:parentela_2" maxlength="40"></td>
+                </tr>
+                <tr>
+                  <td><input type="tel" id="tel-emergenza-3" aria-label="Telefono di emergenza 3" data-campo="d:tel_emergenza_3" data-tipo="tel" maxlength="30"></td>
+                  <td><input type="text" id="parentela-3" aria-label="Riferimento o parentela del telefono 3" data-campo="d:parentela_3" maxlength="40"></td>
+                </tr>
+                <tr>
+                  <td colspan="2"><label class="isc-wiz__email" for="email-iscrizione"><strong>EMAIL</strong>
+                    <input type="email" id="email-iscrizione" data-campo="d:email" data-obbl data-tipo="email" maxlength="120" data-pre="gen_email"></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             PASSO 2 — Nascita, scuola, turno, compagni di tenda (pag. 4, campi 15-23)
+             ============================================================ -->
+        <section class="isc-passo" data-passo="2" data-titolo="Nascita e scuola" aria-labelledby="passo-2-titolo" hidden>
+          <h2 id="passo-2-titolo" class="isc-passo__titolo" tabindex="-1">Nascita, scuola e turno</h2>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="data-nascita">Data di nascita <em>(GG/MESE/ANNO)</em></label>
+              <input type="date" id="data-nascita" data-campo="f:data_nascita" data-obbl data-tipo="nascita-allievo">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="luogo-nascita">Luogo di nascita</label>
+              <input type="text" id="luogo-nascita" data-campo="f:luogo_nascita" data-obbl maxlength="80">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="nazionalita">Nazionalità</label>
+              <input type="text" id="nazionalita" data-campo="f:nazionalita" data-obbl maxlength="60">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="codice-fiscale-allievo">Codice fiscale</label>
+              <input type="text" id="codice-fiscale-allievo" data-campo="f:codice_fiscale" data-obbl data-tipo="cf" maxlength="16" class="isc-maiuscolo" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="mod-green-title-box">Dati sulla scuola di provenienza</div>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="nome-scuola">Nome della scuola</label>
+              <input type="text" id="nome-scuola" data-campo="fa:scuola_nome" data-obbl maxlength="120">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="luogo-scuola">Luogo</label>
+              <input type="text" id="luogo-scuola" data-campo="fa:scuola_luogo" data-obbl maxlength="80">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="classe">Classe frequentata <span data-testo="anno_scolastico"></span></label>
+              <select id="classe" data-campo="d:classe" data-obbl data-tipo="classe">
+                <option value="">Scegli la classe…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="isc-wiz__turni">
+            <p class="mod-legal">Di seguito i turni con le relative classi scolastiche a cui abbiamo dedicato per ognuno un periodo specifico. <strong>ATTENZIONE !!! : non è possibile far fare all'allievo un turno diverso dalla sua classe scolastica.</strong></p>
+            <div class="isc-wiz__tabella-scroll">
+              <table class="mod-table" id="tabella-turni">
+                <caption class="sr-only">Calendario dei turni</caption>
+                <thead><tr><th scope="col">Turno</th><th scope="col">Classi</th><th scope="col">Date</th><th scope="col">Contributo</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="mod-yellow-box">N.B: il 6° turno SdF della 3ª media è dedicato agli allievi che hanno partecipato almeno una volta al Camposcuola negli anni precedenti. Per le nuove richieste faremo colloquio con nostri responsabili per valutare loro interesse a partecipare e proseguire in futuro con l'organizzazione Alpina.</div>
+            <p class="isc-wiz__turno-proposto" id="turno-proposto" role="status"></p>
+          </div>
+
+          <div class="mod-icon-row">
+            <svg viewBox="0 0 100 60" fill="currentColor" aria-hidden="true" style="width:44px;height:30px;">
+              <circle cx="20" cy="20" r="12"/><path d="M4 56c0-14 10-22 16-22s16 8 16 22z"/>
+              <circle cx="50" cy="16" r="10"/><path d="M37 56c0-12 8-19 13-19s13 7 13 19z"/>
+              <circle cx="80" cy="20" r="12"/><path d="M64 56c0-14 10-22 16-22s16 8 16 22z"/>
+            </svg>
+            <span class="mod-legal" style="margin:0;">Vuoi segnalare compagni che vorresti in tenda?</span>
+          </div>
+          <div class="isc-wiz__tabella-scroll">
+            <table class="mod-table isc-wiz__tabella">
+              <thead><tr><th scope="col">Cognome</th><th scope="col">Nome</th></tr></thead>
+              <tbody>
+                <tr><td><input type="text" id="compagno-1" aria-label="Compagno di tenda 1, cognome" data-campo="d:compagno_1_cognome" maxlength="60"></td><td><input type="text" id="compagno-1-nome" aria-label="Compagno di tenda 1, nome" data-campo="d:compagno_1_nome" maxlength="60"></td></tr>
+                <tr><td><input type="text" id="compagno-2" aria-label="Compagno di tenda 2, cognome" data-campo="d:compagno_2_cognome" maxlength="60"></td><td><input type="text" id="compagno-2-nome" aria-label="Compagno di tenda 2, nome" data-campo="d:compagno_2_nome" maxlength="60"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mod-legal" style="font-weight:700;">Per ragioni organizzative non possiamo accettare oltre i due nominativi né garantirne la richiesta — tenete conto che i posti in tenda sono limitati.</p>
+        </section>
+
+        <!-- ============================================================
+             PASSO 3 — Responsabilità e privacy (pag. 4, campi 24-26)
+             ============================================================ -->
+        <section class="isc-passo" data-passo="3" data-titolo="Responsabilità e privacy" aria-labelledby="passo-3-titolo" hidden>
+          <h2 id="passo-3-titolo" class="isc-passo__titolo" tabindex="-1">Responsabilità e privacy</h2>
+
+          <div class="mod-green-title-box">Responsabilità e autorizzazione</div>
+          <div class="isc-wiz__riquadro">
+            <p class="mod-legal"><strong>Io sottoscritto</strong></p>
+            <div class="mod-field">
+              <label for="nome-genitore-resp">Nome cognome del genitore compilatore o dell'esercente la potestà genitoriale (in stampatello)</label>
+              <input type="text" id="nome-genitore-resp" data-campo="d:nome_genitore_resp" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+            </div>
+            <p class="mod-legal">In qualità di genitore o di esercente la potestà genitoriale, confermo tutti i dati da me riportati e trasmessi, autorizzo mio/a figlio/a a partecipare al Campo Scuola. Dichiaro di essere a conoscenza delle finalità, del programma e del Regolamento e di approvarli sollevando il Gruppo Alpini di Almenno SB, lo Staff Organizzatore, gli istruttori e i caposquadra per fatti e/o circostanze che dovessero verificarsi per il mancato rispetto delle disposizioni impartite dai responsabili e per gli infortuni derivanti dall'inosservanza di ordini o prescrizioni. Autorizzo gratuitamente il Gruppo Alpini, anche in conformità al D.Lgs. n. 196/2003 e dal GDPR in vigore, ad effettuare durante il Campo Scuola e in tutte le attività o manifestazioni derivanti da esso, immagini fotografiche e registrazioni audio-video di mio figlio, da utilizzare esclusivamente per scopi istituzionali dell'ANA per documentare e promuovere le attività tramite siti internet, canali radiotelevisivi, social-network, pubblicazioni, mostre, corsi di formazione, convegni ed altre iniziative promosse dall'Associazione Alpini.</p>
+            <div class="mod-signature">
+              <span class="mod-signature-caption">Firma del genitore o dell'esercente la potestà genitoriale, per accettazione</span>
+              <div class="mod-field">
+                <label for="firma-resp">Firma digitale: nome e cognome</label>
+                <input type="text" id="firma-resp" data-campo="d:firma_resp" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+              <div class="mod-field">
+                <label for="data-firma-resp">Data</label>
+                <input type="date" id="data-firma-resp" data-campo="d:data_firma_resp" data-obbl data-tipo="data-firma" data-pre="oggi">
+              </div>
+              <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+            </div>
+          </div>
+
+          <div class="mod-green-title-box">Autorizzazione e finalità del trattamento dei dati</div>
+          <div class="isc-wiz__riquadro">
+            <p class="mod-legal">Gentile Signore/a, desideriamo informarLa che i dati personali che ha fornito al Gruppo Alpini di Almenno S. Bartolomeo compilando questo modulo sono trattati in ottemperanza con quanto previsto dal Regolamento Europeo sulla protezione dei dati personali n. 2016/679, dal D.Lgs. 30 giugno 2003, n. 196 e dal GDPR in vigore, che hanno l'obiettivo di proteggere i diritti e le libertà fondamentali delle persone fisiche, in particolare il diritto alla protezione dei dati personali. La invitiamo a prendere visione delle modalità con le quali vengono trattati i Suoi dati personali: il trattamento è effettuato con l'ausilio di mezzi elettronici o comunque automatizzati e i dati sono trasmessi attraverso reti telematiche. I medesimi dati sono trattati anche con modalità cartacea. Il Titolare adotta misure tecniche e organizzative adeguate a garantire un livello di sicurezza idoneo rispetto alla tipologia dei dati trattati. Titolare del trattamento dei Suoi dati è il Gruppo Alpini Almenno San Bartolomeo, con sede in Via IV Novembre, 64 – 24030 Almenno San Bartolomeo BG. Il responsabile del trattamento è il capogruppo pro tempore del Gruppo Alpini di Almenno San Bartolomeo.</p>
+            <fieldset class="isc-wiz__gruppo" data-gruppo="d:consenso_privacy">
+              <legend class="sr-only">Consenso al trattamento dei dati</legend>
+              <div class="mod-radio-row">
+                <label class="mod-radio"><input type="radio" name="consenso-privacy-scelta" value="acconsento" data-campo="d:consenso_privacy" data-obbl> Acconsento</label>
+                <label class="mod-radio"><input type="radio" name="consenso-privacy-scelta" value="non_acconsento" data-campo="d:consenso_privacy"> Non acconsento</label>
+              </div>
+            </fieldset>
+            <p class="mod-legal">I dati saranno conservati dal Gruppo Alpini di Almenno S. Bartolomeo per <strong>5 anni</strong>, periodo nel quale i dati rilasciati non verranno elaborati, trattati, trasferiti e/o ceduti a terzi se non per le finalità legate all'esecuzione dell'attività Campo Scuola. In qualsiasi momento è suo diritto richiedere al titolare del trattamento, mediante comunicazione scritta anche via email a <a href="mailto:camposcuolaasb24@gmail.com">camposcuolaasb24@gmail.com</a>, la cancellazione definitiva dei suoi dati.</p>
+            <div class="mod-signature">
+              <span class="mod-signature-caption">Firma del genitore o dell'esercente la potestà genitoriale, per accettazione</span>
+              <div class="mod-field">
+                <label for="firma-privacy">Firma digitale: nome e cognome</label>
+                <input type="text" id="firma-privacy" data-campo="d:firma_privacy" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+              <div class="mod-field">
+                <label for="data-firma-privacy">Data</label>
+                <input type="date" id="data-firma-privacy" data-campo="d:data_firma_privacy" data-obbl data-tipo="data-firma" data-pre="oggi">
+              </div>
+              <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             PASSO 4 — Settore sanitario (pag. 5, campi 27-34). I campi s: vanno SOLO in
+             iscrizione_sanitario (lo staff li legge con funzione e audit).
+             ============================================================ -->
+        <section class="isc-passo" data-passo="4" data-titolo="Sanitario" aria-labelledby="passo-4-titolo" hidden>
+          <h2 id="passo-4-titolo" class="isc-passo__titolo" tabindex="-1">Settore sanitario <span data-testo="anno"></span></h2>
+
+          <div class="mod-green-title-box">Dichiarazione liberatoria: il sottoscritto</div>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="nome-genitore-san">Nome e cognome del genitore o dell'esercente la potestà genitoriale (in stampatello)</label>
+              <input type="text" id="nome-genitore-san" data-campo="d:nome_genitore_san" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+            </div>
+            <div class="mod-field">
+              <label for="data-nascita-genitore">Data nascita <em>(GG/MESE/ANNO)</em></label>
+              <input type="date" id="data-nascita-genitore" data-campo="d:data_nascita_genitore" data-obbl data-tipo="nascita-genitore" data-pre="gen_data_nascita">
+            </div>
+            <div class="mod-field">
+              <label for="cf-genitore">Codice Fiscale</label>
+              <input type="text" id="cf-genitore" data-campo="d:cf_genitore" data-obbl data-tipo="cf" maxlength="16" class="isc-maiuscolo" autocomplete="off" data-pre="gen_cf">
+            </div>
+          </div>
+          <p class="mod-legal mt-sm">Dichiaro con la presente di autorizzare e consentire che i medici, gli infermieri e gli operatori sanitari volontari presenti presso il Campo Scuola Giovani Alpini nel periodo dello svolgimento del Campo, eseguano sulla persona fisica di mio figlio/a qualunque trattamento sanitario necessario ed urgente nonché tutte le cure di routine e/o la somministrazione dei farmaci a lui prescritti, da me dichiarati e consegnati alla direzione del Campo Scuola, sollevando il personale medico, infermieristico e volontariato da ogni responsabilità dando sin da ora rato e valido il loro operato.</p>
+          <div class="mod-signature">
+            <span class="mod-signature-caption">Data · firma del genitore o dell'esercente la potestà genitoriale</span>
+            <div class="mod-field">
+              <label for="firma-liberatoria">Firma digitale: nome e cognome</label>
+              <input type="text" id="firma-liberatoria" data-campo="d:firma_liberatoria" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+            </div>
+            <div class="mod-field">
+              <label for="data-firma-liberatoria">Data</label>
+              <input type="date" id="data-firma-liberatoria" data-campo="d:data_firma_liberatoria" data-obbl data-tipo="data-firma" data-pre="oggi">
+            </div>
+            <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+          </div>
+
+          <div class="mod-green-title-box">Protocollo sanitario</div>
+          <div class="isc-wiz__riquadro">
+            <p class="mod-legal">Inoltre prendo visione e condivido le misure ed il protocollo sanitario attuato dalla Direzione Sanitaria del Campo Scuola che prevede ed attua durante lo svolgimento del Campo, le seguenti procedure:</p>
+            <ul class="isc-wiz__elenco">
+              <li>Presenza di personale sanitario dalle ore 8,00 alle 20,00</li>
+              <li>Presenza in tenda o brigata, durante la notte, di caposquadra a segnalare tempestivamente problemi di qualsiasi natura</li>
+              <li>Chiamata 112 per interventi sanitari urgenti 24 ore su 24</li>
+            </ul>
+            <div class="mod-signature">
+              <span class="mod-signature-caption">Data · firma del genitore o dell'esercente la potestà genitoriale</span>
+              <div class="mod-field">
+                <label for="firma-protocollo">Firma digitale: nome e cognome</label>
+                <input type="text" id="firma-protocollo" data-campo="d:firma_protocollo" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+              <div class="mod-field">
+                <label for="data-firma-protocollo">Data</label>
+                <input type="date" id="data-firma-protocollo" data-campo="d:data_firma_protocollo" data-obbl data-tipo="data-firma" data-pre="oggi">
+              </div>
+              <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+            </div>
+          </div>
+
+          <div class="mod-orange-box">
+            <strong>ATTENZIONE GENITORI!!!</strong>
+            devono essere segnalati, nell'iscrizione, intolleranze alimentari, allergie anche se lievi, patologie e/o terapie in atto o previste. Il nostro responsabile medico sanitario del Campo avrà facoltà di non accettare iscrizioni di allievi con gravi patologie che non gli permettano il normale svolgimento di tutte o parte delle attività di Campo programmate.<br><br>
+            I genitori sono tenuti a comunicare per iscritto ad autorizzare l'uso di farmaci, indicando la posologia. I farmaci dovranno essere consegnati una volta giunti al Campo al Personale Sanitario o chi ne fa le sue veci. Le confezioni devono riportare in modo chiaro il nome e cognome dell'allievo a cui appartengono e la posologia per l'assunzione.
+          </div>
+
+          <div class="isc-wiz__tabella-scroll">
+            <table class="mod-table isc-wiz__tabella">
+              <thead>
+                <tr><th colspan="3">Farmaci consegnati alla direzione sanitaria <em>(da compilarsi all'arrivo al campo)</em></th></tr>
+                <tr><th scope="col">Nome del farmaco</th><th scope="col">Posologia</th><th scope="col">Note varie</th></tr>
+              </thead>
+              <tbody id="farmaci"></tbody>
+            </table>
+          </div>
+          <p class="isc-aiuto">Facoltativo — una riga per farmaco, si ricompila comunque all'arrivo al campo.</p>
+
+          <p class="mod-legal" style="font-style:italic;font-weight:700;">Note relative alle allergie, intolleranze e patologie dell'allievo <em>(in stampatello — indicare "nessuna" se non applicabile)</em>:</p>
+          <div class="mod-grid mod-grid-1">
+            <div class="mod-field">
+              <label for="allergie">Allergie e intolleranze alimentari</label>
+              <textarea id="allergie" rows="2" data-campo="s:allergie" data-obbl maxlength="2000"></textarea>
+            </div>
+            <div class="mod-field">
+              <label for="patologie">Patologie e/o terapie in atto o previste</label>
+              <textarea id="patologie" rows="2" data-campo="s:patologie" data-obbl maxlength="2000"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             PASSO 5 — Pagamento, album, fattura, regolamento (pag. 4 sidebar + pag. 6, campi 36-40)
+             ============================================================ -->
+        <section class="isc-passo" data-passo="5" data-titolo="Pagamento e regolamento" aria-labelledby="passo-5-titolo" hidden>
+          <h2 id="passo-5-titolo" class="isc-passo__titolo" tabindex="-1">Pagamento e regolamento</h2>
+
+          <div class="mod-green-title-box">Pagamento contributo</div>
+          <div class="isc-wiz__riquadro">
+            <p class="mod-legal"><strong>Tramite Bonifico:</strong><br>Campo Scuola Almenno San Bartolomeo A.P.S.<br><strong>IBAN: <span data-testo="iban"></span></strong><br><em>Causale: la riceverai dopo l'invio dell'iscrizione (è diversa per ogni iscrizione).</em></p>
+            <p class="mod-legal">Oppure per chi lo preferisse — <strong>Pagamento in Presenza:</strong><br><span data-testo="presenza"></span>, abbiamo il POS</p>
+            <fieldset class="isc-wiz__gruppo" data-gruppo="i:pagamento_modalita">
+              <legend class="mod-field-label">Modalità di pagamento</legend>
+              <div class="mod-radio-row">
+                <label class="mod-radio"><input type="radio" name="pagamento" value="bonifico" data-campo="i:pagamento_modalita" data-obbl> Bonifico</label>
+                <label class="mod-radio"><input type="radio" name="pagamento" value="presenza" data-campo="i:pagamento_modalita"> In presenza</label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="mod-yellow-box isc-wiz__album">
+            <strong>Prenota il tuo Album Fotografico online</strong>
+            <p>per chi lo desidera prenotare metta una crocetta sul logo, e versi un contributo aggiuntivo all'iscrizione di <strong>€ <span data-testo="prezzo_album"></span></strong>. A fine campo riceverà un codice per scaricare le foto che desidera.</p>
+            <label class="mod-check"><input type="checkbox" id="album-foto" data-campo="i:album"><span>Prenoto l'Album Fotografico (+€<span data-testo="prezzo_album"></span>)</span></label>
+          </div>
+          <div class="mod-yellow-box">
+            <label class="mod-check"><input type="checkbox" id="fattura" data-campo="i:fattura"><span>Ho bisogno di fattura (aggiungo il <strong>22% di IVA</strong> al valore del contributo — dalla lettera guida, pag. 1)</span></label>
+          </div>
+
+          <p class="mod-legal"><strong>Partecipazione ed iscrizione</strong> — La partecipazione al Campo Scuola richiede l'accettazione del presente regolamento, degli impegni proposti e la collaborazione diretta alla realizzazione dell'esperienza. In quest'ottica, ogni partecipante, secondo le proprie capacità ed il livello di maturazione, è invitato a dare il proprio contributo alle attività del Campo, nel rispetto di sé, degli altri, degli orari, della struttura ospitante e del regolamento.</p>
+          <div class="mod-green-title-box">Regolamento <span data-testo="anno"></span></div>
+          <div class="isc-wiz__tabella-scroll">
+            <table class="mod-table isc-wiz__regolamento">
+              <tbody>
+                <tr><td class="mod-num-cell">1</td><td>Pulizia</td><td>Nello stile di sobrietà del Campo Scuola, ognuno provvede personalmente alla cura e alla pulizia della tenda, del proprio posto letto che gli è stato assegnato e collabora alla gestione e alla pulizia degli ambienti e dei servizi comuni.</td></tr>
+                <tr><td class="mod-num-cell">2</td><td>Vietato oggetti</td><td>Nel Campo Scuola, a fronte delle norme di sicurezza e per non vanificare gli sforzi volti ad offrire un'esperienza educativa intensa e socializzante: è vietato ai partecipanti l'uso di apparecchi ad alta tensione, di oggetti pericolosi (coltelli, taglierini, accendini, puntatori laser, ecc.) e la detenzione di medicinali (anche quelli espressamente citati nel modulo di iscrizione salvo permesso del Responsabile Sanitario). È vietato portare con sé apparecchi tecnologici in genere (Mp3, iPod, Tablet, telefoni cellulari, giochi elettronici, macchine fotografiche, computer) che, oltre a disturbare il regolare svolgimento delle attività, interferiscono con lo spirito educativo e sociale dell'attività. Lo staff educativo si riserva la facoltà di ritirare tali apparecchi ed attivare la procedura di espulsione dell'allievo dal campo.</td></tr>
+                <tr><td class="mod-num-cell">3</td><td>Telefoni cellulari</td><td>Telefoni Cellulari sono severamente vietati, in caso di assoluta necessità i genitori potranno contattare i Responsabili del Campo sul numero di telefonia mobile e fisso fornitogli.</td></tr>
+                <tr><td class="mod-num-cell">4</td><td>Responsabilità</td><td>In qualità di genitore o di esercente la potestà genitoriale, confermo tutti i dati da me riportati e trasmessi, autorizzo mio/a figlio/a a partecipare al Campo Scuola. Dichiaro di essere a conoscenza delle finalità, del programma e del Regolamento e di approvarli sollevando il Gruppo Alpini di Almenno SB, lo Staff Organizzatore, gli istruttori e i caposquadra per fatti e/o circostanze che dovessero verificarsi per il mancato rispetto delle disposizioni impartite dai responsabili e per gli infortuni derivanti dall'inosservanza di ordini o prescrizioni. Autorizzo gratuitamente il Gruppo Alpini, anche in conformità al D.Lgs. n. 196/2003 e dal GDPR in vigore ad effettuare durante il Campo Scuola e in tutte le attività o manifestazioni derivanti da esso, immagini fotografiche e registrazioni audio-video di mio figlio, da utilizzare esclusivamente per scopi istituzionali dell'ANA per documentare e promuovere le attività tramite siti internet, canali radiotelevisivi, social-network, pubblicazioni, mostre, corsi di formazione, convegni ed altre iniziative promosse dall'Associazione. Bagagli e oggetti personali viaggiano sotto la responsabilità del proprietario e l'Associazione non potrà in ogni caso ritenersi responsabili della perdita o danneggiamento degli stessi. Qualora venisse accertato che, per cause imputabili ad uno o più partecipanti, si siano verificati danni alle attrezzature, ai materiali o ai locali delle strutture ospitanti il Campo Scuola, l'Organizzazione si serva il diritto di chiederne il risarcimento a colui che li ha causati (nel caso ai genitori). Comportamenti non consoni al clima del Campo Scuola o che disattendono le indicazioni del Responsabile, saranno oggetto di opportuni richiami ed eventuale segnalazione ai genitori. Nei casi più gravi potrà essere chiesto di lasciare il Campo senza alcun rimborso della quota versata.</td></tr>
+                <tr><td class="mod-num-cell">5</td><td>Quota iscrizione</td><td>La Quota di iscrizione comprende: vitto (colazione, pranzo, merenda e cena), alloggio, materiali per le attività, copertura assicurativa, abbigliamento, trasporti, corsi, energia, acqua, smaltimento di rifiuti e delle acque nere, gadget e premi. In caso di rinuncia o malattia fino a 30 gg prima dell'inizio del campo, è prevista la restituzione del 100% della quota. Oltre il suddetto termine per ovvie ragioni di acquisti già fatti, è prevista la restituzione del 50% della quota. Mentre l'interruzione del turno per qualsiasi ragione non darà diritto alla restituzione intera o parziale del contributo versato.</td></tr>
+                <tr><td class="mod-num-cell">6</td><td>Numero posti esauriti</td><td>Al fine di assicurare il miglior conseguimento degli scopi associativi, qualora il numero degli iscritti al Campo fossero in numero superiore ai posti disponibili la Direzione, a proprio insindacabile giudizio e senza alcun altro obbligo se non quello di preavviso da comunicarsi almeno 30 giorni prima dell'inizio si riserva la facoltà di annullare l'iscrizione dell'allievo con conseguente restituzione totale della somma eventualmente versata.</td></tr>
+                <tr><td class="mod-num-cell">7</td><td>Causa di forza maggiore</td><td>Nel caso in cui non si dovesse raggiungere il numero minimo sufficiente al funzionamento del Campo o per altri gravi motivi come ad esempio meteorologici, naturali o comunque di forza maggiore la Direzione potrà comunicare l'annullamento dello svolgimento del Campo stesso; in tal coso si provvederà alla restituzione della somma versata.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="isc-wiz__riquadro">
+            <strong>GUIDA AL CAMPOSCUOLA</strong>
+            <p class="mod-legal">Nel momento dell'iscrizione vi verrà spedito via email la "GUIDA AL CAMPOSCUOLA" dell'anno in corso; vi preghiamo vivamente di farlo studiare bene ai vostri figli perché i suoi contenuti serviranno a regolare la loro permanenza al campo.</p>
+            <p class="mod-legal">n.b.: I posti sono limitati ai posti tenda, per cui ci si riserva la facoltà di accettare o non, a nostro insindacabile giudizio, le richieste di iscrizioni. La conferma dell'accettazione avviene sempre con nostra comunicazione.</p>
+          </div>
+
+          <p class="mod-legal" style="font-weight:700;">Bisogna apporre tutte e due le firme dei genitori per approvazione.</p>
+          <div class="mod-signature">
+            <span class="mod-signature-caption">Letto approvato e sottoscritto — Genitore 1</span>
+            <div class="mod-field">
+              <label for="firma-reg-1">Firma digitale: nome e cognome</label>
+              <input type="text" id="firma-reg-1" data-campo="d:firma_reg_1" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+            </div>
+            <div class="mod-field">
+              <label for="data-firma-reg-1">Data</label>
+              <input type="date" id="data-firma-reg-1" data-campo="d:data_firma_reg_1" data-obbl data-tipo="data-firma" data-pre="oggi">
+            </div>
+            <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+          </div>
+          <div class="mod-signature">
+            <span class="mod-signature-caption">Letto approvato e sottoscritto — Genitore 2</span>
+            <div class="mod-field">
+              <label for="firma-reg-2">Firma digitale: nome e cognome</label>
+              <input type="text" id="firma-reg-2" data-campo="d:firma_reg_2" maxlength="120" data-pre="g2_nome_cognome" aria-describedby="avviso-genitore-2">
+            </div>
+            <div class="mod-field">
+              <label for="data-firma-reg-2">Data</label>
+              <input type="date" id="data-firma-reg-2" data-campo="d:data_firma_reg_2" data-tipo="data-firma" data-pre="g2_oggi">
+            </div>
+            <div class="mod-signature-blank">Firma autografa: <span class="mod-signature-line"></span></div>
+          </div>
+          <p class="isc-aiuto" id="avviso-genitore-2">Il modulo cartaceo chiede la firma di entrambi i genitori. Se c'è un secondo genitore, scrivi qui il suo nome e fagli firmare anche il modulo stampato.</p>
+        </section>
+
+        <!-- ============================================================
+             PASSO 6 — Socio A.P.S. (Modulo.APS.pdf, 26 campi), riconferma ogni anno (Q10)
+             ============================================================ -->
+        <section class="isc-passo" data-passo="6" data-titolo="Socio APS" aria-labelledby="passo-6-titolo" hidden>
+          <h2 id="passo-6-titolo" class="isc-passo__titolo" tabindex="-1">Richiesta di ammissione a Socio Ordinario</h2>
+
+          <details class="mod-intro isc-wiz__lettera">
+            <summary>Integrazione iscrizione al Campo Scuola "Giovani Alpini" — Ammissione a Socio</summary>
+            <p><strong>Gentili Genitori,</strong> vi ringraziamo per aver iscritto i vostri figli al Campo Scuola "Giovani Alpini".</p>
+            <p>Come sapete, da quest'anno la gestione del campo sarà affidata all'Associazione "Campo Scuola Almenno San Bartolomeo A.P.S.". Per ragioni organizzative, assicurative e di legge (Codice del Terzo Settore), la partecipazione alle attività è riservata solo ai soci della predetta Associazione.</p>
+            <p>Avendo già ricevuto i dati anagrafici dei ragazzi e dei genitori tramite il modulo di iscrizione al campo, vi è richiesto di compilare questo modulo di integrazione.</p>
+            <p>Con la presente desideriamo informarvi che:</p>
+            <ol>
+              <li><strong>Quota Associativa:</strong> una parte della quota di iscrizione, già versata o che verserete, (pari a <strong>10,00 €</strong>) verrà ufficialmente imputata come quota associativa annuale per il minore, senza alcun aggravio di costi.</li>
+              <li><strong>Iscrizione al Libro Soci:</strong> diventando associati, i ragazzi verranno automaticamente iscritti nel Libro dei Soci dell'APS, garantendo così la copertura assicurativa e il diritto di partecipazione all'evento e all'Associazione stessa.</li>
+              <li><strong>Accettazione Statuto:</strong> con la partecipazione al campo, si intende accettato lo Statuto dell'Associazione "Campo Scuola Almenno San Bartolomeo A.P.S." (disponibile per la consultazione presso la nostra sede).</li>
+            </ol>
+            <div class="mod-highlight">
+              <strong>Cosa dovete fare?</strong> Al fine di una corretta gestione amministrativa, vi chiediamo di compilare e sottoscrivere in tutte le sue parti il modulo qui sotto per la richiesta di ammissione Socio del partecipante (in caso di minore, il genitore dovrà sottoscrivere la richiesta) e di trasmetterlo per mail oppure di consegnare il cartaceo quando porterete i ragazzi al campo.
+            </div>
+            <p class="isc-wiz__firma-lettera">Il Direttivo Campo Scuola Almenno San Bartolomeo APS</p>
+          </details>
+          <p class="isc-aiuto">Va compilato ogni anno, anche se l'anno scorso eravate già soci. Abbiamo ripreso i dati che hai già inserito: controllali.</p>
+
+          <div class="mod-green-title-box">Dati del maggiorenne o del genitore</div>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="aps-cognome-genitore">Cognome e Nome</label>
+              <input type="text" id="aps-cognome-genitore" data-campo="d:aps_cognome_nome_genitore" data-obbl maxlength="120" data-pre="gen_cognome_nome">
+            </div>
+            <div class="mod-field">
+              <label for="aps-luogo-nascita-genitore">Luogo di nascita</label>
+              <input type="text" id="aps-luogo-nascita-genitore" data-campo="d:aps_luogo_nascita_genitore" data-obbl maxlength="80" data-pre="gen_luogo_nascita">
+            </div>
+            <div class="mod-field">
+              <label for="aps-prov-nascita-genitore">Prov. di nascita</label>
+              <input type="text" id="aps-prov-nascita-genitore" data-campo="d:aps_prov_nascita_genitore" data-tipo="prov" maxlength="2" class="isc-maiuscolo" data-pre="gen_prov_nascita">
+            </div>
+            <div class="mod-field">
+              <label for="aps-data-nascita-genitore">Data di nascita</label>
+              <input type="date" id="aps-data-nascita-genitore" data-campo="d:aps_data_nascita_genitore" data-obbl data-tipo="nascita-genitore" data-pre="gen_data_nascita">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="aps-residenza-genitore">Residenza</label>
+              <input type="text" id="aps-residenza-genitore" data-campo="d:aps_residenza_genitore" data-obbl maxlength="200" data-pre="gen_residenza">
+            </div>
+            <div class="mod-field">
+              <label for="aps-telefono-genitore">Telefono</label>
+              <input type="tel" id="aps-telefono-genitore" data-campo="d:aps_telefono_genitore" data-obbl data-tipo="tel" maxlength="30" data-pre="gen_telefono">
+            </div>
+            <div class="mod-field">
+              <label for="aps-email-genitore">Mail</label>
+              <input type="email" id="aps-email-genitore" data-campo="d:aps_email_genitore" data-obbl data-tipo="email" maxlength="120" data-pre="gen_email">
+            </div>
+            <div class="mod-field mod-full">
+              <label class="mod-check"><input type="checkbox" id="aps-potesta-genitoriale" data-campo="d:aps_potesta" data-obbl><span>In qualità di esercente la potestà genitoriale del/della minore</span></label>
+            </div>
+          </div>
+
+          <div class="mod-green-title-box">Dati del minore (aspirante socio)</div>
+          <div class="mod-grid">
+            <div class="mod-field mod-full">
+              <label for="aps-cognome-minore">Cognome e Nome</label>
+              <input type="text" id="aps-cognome-minore" data-campo="d:aps_cognome_nome_minore" data-obbl maxlength="120" data-pre="fig_cognome_nome">
+            </div>
+            <div class="mod-field">
+              <label for="aps-luogo-nascita-minore">Luogo di nascita</label>
+              <input type="text" id="aps-luogo-nascita-minore" data-campo="d:aps_luogo_nascita_minore" data-obbl maxlength="80" data-pre="fig_luogo_nascita">
+            </div>
+            <div class="mod-field">
+              <label for="aps-prov-nascita-minore">Prov. di nascita</label>
+              <input type="text" id="aps-prov-nascita-minore" data-campo="d:aps_prov_nascita_minore" data-tipo="prov" maxlength="2" class="isc-maiuscolo">
+            </div>
+            <div class="mod-field">
+              <label for="aps-data-nascita-minore">Data di nascita</label>
+              <input type="date" id="aps-data-nascita-minore" data-campo="d:aps_data_nascita_minore" data-obbl data-tipo="nascita-allievo" data-pre="fig_data_nascita">
+            </div>
+            <div class="mod-field mod-full">
+              <label for="aps-residenza-minore">Residenza</label>
+              <input type="text" id="aps-residenza-minore" data-campo="d:aps_residenza_minore" data-obbl maxlength="200" data-pre="fig_residenza">
+            </div>
+            <div class="mod-field">
+              <label for="aps-telefono-minore">Telefono <em>(se presente)</em></label>
+              <input type="tel" id="aps-telefono-minore" data-campo="d:aps_telefono_minore" data-tipo="tel" maxlength="30">
+            </div>
+            <div class="mod-field">
+              <label for="aps-email-minore">Mail <em>(se presente)</em></label>
+              <input type="email" id="aps-email-minore" data-campo="d:aps_email_minore" data-tipo="email" maxlength="120">
+            </div>
+          </div>
+
+          <div class="isc-wiz__riquadro">
+            <ul class="isc-wiz__elenco">
+              <li>avendo preso visione dello Statuto dell'Organizzazione di volontariato;</li>
+              <li>condividendo la democraticità della struttura, l'elettività e la gratuità delle cariche associative;</li>
+              <li>consapevole delle finalità di solidarietà sociale che l'Organizzazione di volontariato promuove;</li>
+              <li>dichiarando l'inesistenza di pendenze penali a suo carico;</li>
+            </ul>
+            <p class="mod-legal" style="text-align:center;font-weight:700;text-transform:uppercase;">Chiede</p>
+            <label class="mod-check"><input type="checkbox" id="aps-richiesta-ammissione" data-campo="d:aps_richiesta_ammissione" data-obbl><span>Di ammettere il/la minore sopra indicato/a quale socio ordinario dell'Associazione, versando contestualmente la quota annuale stabilita (pari a <strong>10,00 €</strong>), già versata nella quota d'iscrizione del Campo Scuola Giovani Alpini <span data-testo="anno"></span>.</span></label>
+            <div class="mod-signature">
+              <span class="mod-signature-caption">Luogo e data · Firma — richiesta di ammissione</span>
+              <div class="mod-field">
+                <label for="aps-luogo-firma-1">Luogo</label>
+                <input type="text" id="aps-luogo-firma-1" data-campo="d:aps_luogo_firma_1" data-obbl maxlength="80" data-pre="gen_comune">
+              </div>
+              <div class="mod-field">
+                <label for="aps-data-firma-1">Data</label>
+                <input type="date" id="aps-data-firma-1" data-campo="d:aps_data_firma_1" data-obbl data-tipo="data-firma" data-pre="oggi">
+              </div>
+              <div class="mod-field mod-full">
+                <label for="aps-firma-1">Firma digitale: nome e cognome</label>
+                <input type="text" id="aps-firma-1" data-campo="d:aps_firma_1" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+            </div>
+          </div>
+
+          <div class="mod-green-title-box">Informativa al trattamento dei dati personali</div>
+          <details class="isc-wiz__riquadro isc-wiz__informativa">
+            <summary>Leggi l'informativa completa</summary>
+            <p class="mod-legal">Ai sensi e nel rispetto del D.Lgs. 196/03, in materia di trattamento di dati personali e misure minime di sicurezza, l'Associazione "Campo Scuola Almenno San Bartolomeo A.P.S." in qualità di titolare del trattamento, è tenuta a fornire alcune informazioni riguardanti l'utilizzo di tali dati:</p>
+            <p class="mod-legal"><strong>Fonte dei dati personali</strong> — i dati personali dei soci sono direttamente e liberamente forniti dall'interessato.</p>
+            <p class="mod-legal"><strong>Finalità del trattamento a cui sono destinati i dati</strong> — i dati personali sono trattati nell'ambito della normale attività dell'associazione e secondo le seguenti finalità:</p>
+            <ul class="isc-wiz__elenco">
+              <li>a) per le quali non occorre il consenso sulla base di obblighi di legge, precontrattuali o contrattuali: tenuta e gestione dei libri sociali e previsti dallo statuto; finalità connesse con lo scopo e la natura dell'associazione, come previsto dallo statuto; finalità connesse a obblighi previsti da leggi, nonché da disposizioni impartite da autorità a ciò legittimate dalla legge; accertamento, esercizio o difesa di un diritto in sede giudiziale e stragiudiziale (legittimo interesse);</li>
+              <li>b) per il trattamento (ad esclusione della comunicazione) nell'ambito delle legittime attività dell'associazione di dati appartenenti a categorie particolari di dati personali (relativi allo stato di salute, all'origine razziale ed etnica, alla vita ed orientamento sessuale, biometrici o genetici) riguardanti i membri, gli ex membri o le persone che hanno regolari contatti con l'associazione;</li>
+              <li>c) per le quali l'interessato ha facoltà di manifestare o no il consenso per finalità funzionali all'attività dell'associazione (ad es. promozione, invio periodico di comunicazioni elettroniche, ecc.).</li>
+            </ul>
+            <p class="mod-legal"><strong>Modalità di trattamento dei dati</strong> — per trattamento dei dati si intende la loro raccolta, registrazione, organizzazione, conservazione, elaborazione, modificazione, cancellazione e distruzione ovvero la combinazione di due o più di tali operazioni. In relazione alle sopraindicate finalità, il trattamento dei dati personali avviene mediante strumenti manuali, informatici e telematici, con logiche strettamente correlate alle finalità stesse e, comunque, in modo da garantire la sicurezza e la riservatezza. I dati personali saranno dunque trattati in modo lecito e secondo correttezza, raccolti e registrati per scopi determinati, espliciti e legittimi, esatti, e se necessario aggiornati, pertinenti, completi e non eccedenti rispetto alle finalità del trattamento, protetti con misure adeguate di sicurezza. Non è svolto un processo decisionale automatizzato (ad es. di profilazione). Il trattamento avverrà prevalentemente in Italia e UE, ma potrebbe anche svolgersi in paesi extra-UE ed extra-SEE qualora ritenuto funzionale all'efficiente assolvimento delle finalità perseguite nel rispetto delle garanzie a favore degli interessati. I dati non saranno oggetto di diffusione.</p>
+            <p class="mod-legal"><strong>Periodo di conservazione</strong> — i dati personali saranno conservati, in generale, fintanto che perdurano le finalità del trattamento: ad esempio saranno conservati per tutta la durata del rapporto contrattuale e, dopo la sua conclusione, fino al termine della prescrizione legale (10 anni) purché il rapporto non si rinnovi nuovamente.</p>
+            <p class="mod-legal"><strong>Conferimento dei dati e conseguenze del rifiuto</strong> — nel caso in cui l'interessato non comunichi i propri dati anagrafici non sarà possibile procedere all'erogazione dei servizi richiesti dall'interessato. Tutti i dati non necessari per procedere all'erogazione dei servizi richiesti dall'interessato, sono facoltativi.</p>
+            <p class="mod-legal"><strong>Categorie di destinatari</strong> — i dati (solo quelli indispensabili) sono comunicati a incaricati e responsabili del trattamento, tanto interni all'organizzazione della scrivente, quanto esterni, che svolgono specifici compiti ed operazioni, nei casi ed ai soggetti previsti dalla legge.</p>
+            <p class="mod-legal"><strong>Diritti dell'interessato</strong> — in ogni momento potrà: esercitare i Suoi diritti (accesso, rettifica, cancellazione, limitazione, portabilità, opposizione, assenza di processi di decisione automatizzati) quando previsto nei confronti del titolare del trattamento, ai sensi degli artt. dal 15 al 22 del GDPR; proporre reclamo al Garante (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>); qualora il trattamento si basi sul consenso, revocare tale consenso prestato, tenuto conto che la revoca del consenso non pregiudica la liceità del trattamento basata sul consenso prima della revoca.</p>
+            <p class="mod-legal"><strong>Recapiti e contatti</strong> — il Titolare del trattamento dei dati è l'Associazione "Campo Scuola Almenno San Bartolomeo A.P.S." nella persona del suo presidente pro-tempore, Donghi Domenico, domiciliato per questo incarico c/o la sede dell'Associazione — mail <a href="mailto:camposcuolaasb24@gmail.com">camposcuolaasb24@gmail.com</a>.</p>
+          </details>
+
+          <div class="mod-green-title-box">Presa visione e ulteriori consensi dell'interessato</div>
+          <div class="isc-wiz__riquadro">
+            <p class="mod-legal">Ai sensi del Reg. (UE) 2016/679, io sottoscritto/a, in qualità di titolare della responsabilità genitoriale del/della minore, prendo atto dell'informativa di cui sopra ed in particolare relativa al trattamento, mediante strumenti elettronici e non, in Italia, in UE ed eventualmente al di fuori, adottando tutte le misure di sicurezza necessarie, dei dati personali richiesti per l'adesione all'Associazione "Campo Scuola Almenno San Bartolomeo A.P.S.".</p>
+            <div class="mod-grid">
+              <div class="mod-field mod-full">
+                <label for="aps-nome-sottoscritto-privacy">Io sottoscritto/a</label>
+                <input type="text" id="aps-nome-sottoscritto-privacy" data-campo="d:aps_nome_sottoscritto" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+              <div class="mod-field mod-full">
+                <label class="mod-check"><input type="checkbox" id="aps-titolare-responsabilita" data-campo="d:aps_titolare_responsabilita" data-obbl><span>Titolare della responsabilità genitoriale del/della minore</span></label>
+              </div>
+              <div class="mod-field mod-full">
+                <label for="aps-nome-minore-privacy">Nome e cognome del/della minore</label>
+                <input type="text" id="aps-nome-minore-privacy" data-campo="d:aps_nome_minore_privacy" data-obbl maxlength="120" data-pre="fig_nome_cognome">
+              </div>
+            </div>
+            <p class="mod-legal">Inoltre, al trattamento dei dati personali per finalità funzionali all'attività dell'associazione quali ad es. promozione ed invio periodico di comunicazioni elettroniche, ecc.:</p>
+            <fieldset class="isc-wiz__gruppo" data-gruppo="d:aps_consenso_marketing">
+              <legend class="sr-only">Consenso per promozione e comunicazioni</legend>
+              <div class="mod-radio-row">
+                <label class="mod-radio"><input type="radio" name="aps-consenso-marketing" value="acconsento" data-campo="d:aps_consenso_marketing" data-obbl> Acconsento</label>
+                <label class="mod-radio"><input type="radio" name="aps-consenso-marketing" value="non_acconsento" data-campo="d:aps_consenso_marketing"> Non acconsento</label>
+              </div>
+            </fieldset>
+            <div class="mod-signature">
+              <span class="mod-signature-caption">Luogo e data · Firma — informativa privacy</span>
+              <div class="mod-field">
+                <label for="aps-luogo-firma-2">Luogo</label>
+                <input type="text" id="aps-luogo-firma-2" data-campo="d:aps_luogo_firma_2" data-obbl maxlength="80" data-pre="gen_comune">
+              </div>
+              <div class="mod-field">
+                <label for="aps-data-firma-2">Data</label>
+                <input type="date" id="aps-data-firma-2" data-campo="d:aps_data_firma_2" data-obbl data-tipo="data-firma" data-pre="oggi">
+              </div>
+              <div class="mod-field mod-full">
+                <label for="aps-firma-2">Firma digitale: nome e cognome</label>
+                <input type="text" id="aps-firma-2" data-campo="d:aps_firma_2" data-obbl maxlength="120" data-pre="gen_nome_cognome">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             PASSO 7 — Documenti (campo 35 + foto e scansione). Il caricamento e' il task 5.5:
+             qui solo l'elenco del cartaceo e lo stato letto da `documento`.
+             ============================================================ -->
+        <section class="isc-passo" data-passo="7" data-titolo="Documenti" aria-labelledby="passo-7-titolo" hidden>
+          <h2 id="passo-7-titolo" class="isc-passo__titolo" tabindex="-1">Documenti da allegare</h2>
+          <div class="mod-yellow-box">
+            <strong>Copia documenti dell'allievo da allegare:</strong>
+            <ul class="isc-wiz__elenco">
+              <li>Certificato di attività ludico motoria o, se già in possesso, certificato d'idoneità all'attività sportiva non agonistica</li>
+              <li>Certificato delle vaccinazioni</li>
+              <li>Tessera sanitaria</li>
+              <li>Carta d'identità</li>
+            </ul>
+            <strong>Copia documenti del genitore compilatore da allegare:</strong>
+            <ul class="isc-wiz__elenco">
+              <li>Tessera sanitaria</li>
+              <li>Carta d'identità</li>
+            </ul>
+          </div>
+          <p class="isc-aiuto">Foto o PDF, massimo 5 MB per file. Serve anche la scansione del modulo stampato e firmato a mano: il modulo precompilato da stampare lo trovi nel Riepilogo.</p>
+          <div class="isc-progress" id="documenti-progress"></div>
+          <ul class="isc-checklist" id="documenti-lista"></ul>
+          <p class="isc-banner" id="documenti-avviso">Il caricamento dei documenti non è ancora attivo: arriverà a breve in questa pagina. Intanto puoi completare tutti gli altri passi.</p>
+        </section>
+
+        <!-- ============================================================
+             PASSO 8 — Riepilogo
+             ============================================================ -->
+        <section class="isc-passo" data-passo="8" data-titolo="Riepilogo" aria-labelledby="passo-8-titolo" hidden>
+          <h2 id="passo-8-titolo" class="isc-passo__titolo" tabindex="-1">Riepilogo</h2>
+          <div class="isc-wiz__riquadro" id="riepilogo-turno"></div>
+          <h3 class="isc-wiz__sottotitolo">Cosa manca</h3>
+          <div id="riepilogo-mancanze"></div>
+          <h3 class="isc-wiz__sottotitolo">Prossimi passi</h3>
+          <ol class="isc-wiz__elenco">
+            <li>Scarica il modulo precompilato, stampalo e firmalo a mano in tutti i punti (anche il secondo genitore, se c'è).</li>
+            <li>Carica la scansione del modulo firmato e gli altri documenti al passo Documenti.</li>
+            <li>Invia l'iscrizione: la segreteria la controlla e ti risponde via email.</li>
+          </ol>
+          <p class="isc-aiuto">Lo scaricamento del modulo e l'invio arrivano a breve in questa pagina. Quello che hai scritto è già salvato: puoi chiudere e riprendere quando vuoi.</p>
+        </section>
+
+        <p id="msg-passo" class="isc-msg" role="alert"></p>
+        <div class="isc-wiz__azioni">
+          <button type="button" class="isc-btn isc-btn-secondary" id="btn-indietro">Indietro</button>
+          <button type="button" class="isc-btn isc-btn-primary" id="btn-avanti">Continua</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><img src="foto/sito/logo-ufficiale-web.png" alt="Campo Scuola Giovani Alpini ASB" class="brand-mark"> Campo Scuola Giovani Alpini ASB</div>
+        <p>Gruppo Alpini Almenno San Bartolomeo — campo scuola estivo per ragazzi 8-14 anni, nell'Oasi del Brembo.</p>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/camposcuolagiovanialpini/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.25-1.5 1.55-1.5H17V3.7C16.6 3.6 15.5 3.5 14.2 3.5c-2.6 0-4.4 1.6-4.4 4.5v2.9H7v3.1h2.8V21h3.7z"/></svg></a>
+          <a href="https://www.instagram.com/campoalpini.almennosb/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+        </div>
+        <p class="footer-credit">Sito realizzato da <a href="https://siti.quadralabs.eu/" target="_blank" rel="noopener"><img src="/img/quadralabs-icona.svg" alt="" width="16" height="16" loading="lazy" class="footer-credit-icon">QUADRALABS</a></p>
+      </div>
+      <div>
+        <h4>Il Campo</h4>
+        <ul>
+          <li><a href="il-campo.html">Il Campo Scuola</a></li>
+          <li><a href="calendario.html">Calendario</a></li>
+          <!-- ISCRIZIONI-NASCOSTE 2026-08-24 — voce Iscrizioni nel footer
+          <li><a href="iscrizioni.html">Iscrizioni</a></li>
+          -->
+          <li><a href="faq.html">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Il Gruppo</h4>
+        <ul>
+          <li><a href="galleria.html">Galleria</a></li>
+          <li><a href="sponsor.html">Sponsor</a></li>
+          <li><a href="merch.html">Merchandising</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contatti</h4>
+        <ul>
+          <li>Via Campino, Almenno San Bartolomeo (BG)</li>
+          <li><a href="tel:+393421907958">342 1907958</a></li>
+          <li><a href="mailto:camposcuolaasb24@gmail.com">camposcuolaasb24@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Campo Scuola Giovani Alpini — Gruppo Alpini Almenno San Bartolomeo</span>
+      <span><a href="privacy.html">Privacy</a> &middot; <a href="cookie.html">Cookie Policy</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js" defer></script>
+<script src="iscrizioni/vendor/supabase-2.119.0.js" defer></script>
+<script src="iscrizioni/config.js?v=f95c762" defer></script>
+<script src="iscrizioni/cf.js?v=f95c762" defer></script>
+<script src="iscrizioni/area-iscrizione.js?v=f95c762" defer></script>
+</body>
+</html>

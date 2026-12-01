@@ -161,6 +161,14 @@
       if (r && STATI[r.stato]) piede.appendChild(el('span', { class: 'isc-badge isc-badge--' + STATI[r.stato][1] }, STATI[r.stato][0]));
       else piede.appendChild(el('span'));
       var azioni = el('div', { class: 'isc-card-figlio__azioni' });
+      // Ingresso nel wizard (5.4): iscrivi/continua a stagione aperta, altrimenti solo lettura.
+      if (stagione && (r || stagione.stato === 'aperta')) {
+        var testoIsc = !r ? 'Iscrivi al campo ' + stagione.anno
+          : (r.stato === 'bozza' && stagione.stato === 'aperta') ? 'Continua l\'iscrizione' : 'Vedi l\'iscrizione';
+        var vai = el('a', { class: 'isc-btn isc-btn-primary', href: 'area-iscrizione.html?figlio=' + encodeURIComponent(f.id) }, testoIsc);
+        vai.setAttribute('aria-label', testoIsc + ' di ' + f.nome);
+        azioni.appendChild(vai);
+      }
       // Pulsanti solo se l'azione e' possibile (la RLS e la RPC restano la difesa vera).
       // posto_riservato blocca come nel DB (figlio_modificabile). Review E34 5.3 giro 2 B5.
       if (!r || (BLOCCA_MODIFICA.indexOf(r.stato) < 0 && !r.posto_riservato)) {
