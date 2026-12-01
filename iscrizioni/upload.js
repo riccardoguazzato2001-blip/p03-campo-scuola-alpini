@@ -74,8 +74,158 @@
     return 'Il servizio non risponde: riprova tra qualche minuto.';
   }
 
+  // ---------------------------------------------------------------------------
+  // Parte browser
+  // ---------------------------------------------------------------------------
+  // Cartella di questo script: le librerie stanno in vendor/ accanto (CSP: solo 'self').
+  var BASE = (typeof document !== 'undefined' && document.currentScript)
+    ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  var JSPDF = 'vendor/jspdf-2.5.2.umd.min.js';
+  var A4 = [210, 297];
+  var MARGINE = 5;
+  var TEMPO_INVIO = 120000;
+  var TEMPO_DOWNLOAD = 60000;
+
+  var promessaJsPdf = null;
+  function caricaJsPdf() {
+    if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+    if (!promessaJsPdf) {
+      promessaJsPdf = new Promise(function (risolvi, rifiuta) {
+        var s = document.createElement('script');
+        s.src = BASE + JSPDF;
+        s.onload = function () { window.jspdf ? risolvi(window.jspdf.jsPDF) : rifiuta(new Error('jsPDF')); };
+        s.onerror = function () { rifiuta(new Error('jsPDF')); };
+        document.head.appendChild(s);
+      }).catch(function () {
+        promessaJsPdf = null;
+        throw new Error('Non riesco a preparare il PDF: controlla la connessione e riprova.');
+      });
+    }
+    return promessaJsPdf;
+  }
+
+  // <img> invece di createImageBitmap: l'orientamento EXIF lo applica il browser ovunque (Baseline).
+  function decodifica(file) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    return img.decode().then(function () {
+      return { img: img, libera: function () { URL.revokeObjectURL(url); img.src = ''; } };
+    }, function () {
+      URL.revokeObjectURL(url);
+      if (eHeic(file)) {
+        throw new Error('La foto "' + file.name + '" è in formato HEIC e questo browser non la sa leggere. ' +
+          'Caricala direttamente dal telefono, oppure aprila con l\'app Foto e salvala come JPG.');
+      }
+      throw new Error('Non riesco a leggere il file "' + file.name + '": potrebbe essere danneggiato. Prova a rifare la foto.');
+    });
+  }
+
+  // Ridimensiona (mai ingrandisce) e ricodifica in JPEG su sfondo bianco (i PNG trasparenti).
+  function aJpeg(img, px, q) {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var k = Math.min(1, px / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function (risolvi, rifiuta) {
+      c.toBlob(function (b) {
+        var dim = { w: c.width, h: c.height };
+        c.width = 0; c.height = 0;   // libera subito la memoria del canvas (telefoni con 12 foto)
+        b ? risolvi({ blob: b, w: dim.w, h: dim.h }) : rifiuta(new Error('Il telefono non ha memoria sufficiente: prova con meno foto.'));
+      }, 'image/jpeg', q);
+    });
+  }
+
+  function jpegDaFile(file, px, q) {
+    return decodifica(file).then(function (d) {
+      return aJpeg(d.img, px, q).then(function (r) { d.libera(); return r; }, function (e) { d.libera(); throw e; });
+    });
+  }
+
+  async function pdfDaFoto(files, px, q, JsPDF, fase) {
+    var doc = null;
+    for (var i = 0; i < files.length; i++) {
+      if (fase) fase('Preparo la pagina ' + (i + 1) + ' di ' + files.length + '…');
+      var j = await jpegDaFile(files[i], px, q);
+      var byte = new Uint8Array(await j.blob.arrayBuffer());
+      var orizz = j.w > j.h;
+      var pw = orizz ? A4[1] : A4[0], ph = orizz ? A4[0] : A4[1];
+      if (!doc) doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: orizz ? 'l' : 'p', compress: true });
+      else doc.addPage('a4', orizz ? 'l' : 'p');
+      var s = Math.min((pw - 2 * MARGINE) / j.w, (ph - 2 * MARGINE) / j.h);
+      var w = j.w * s, h = j.h * s;
+      doc.addImage(byte, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h, undefined, 'NONE');
+    }
+    if (fase) fase('Creo il PDF…');
+    return doc.output('blob');
+  }
+
+  // files: File[] scelti per un documento. Restituisce il file da inviare o lancia un Error col messaggio.
+  async function prepara(files, tipo, fase) {
+    files = Array.prototype.slice.call(files || []);
+    var p = pianifica(files, tipo);
+    if (p.errore) throw new Error(p.errore);
+    if (p.modo === 'pdf-diretto') return { blob: files[0], mime: 'application/pdf', pagine: null };
+    var passi = passaggi(tipo);
+    if (p.modo === 'jpeg') {
+      if (fase) fase('Preparo la foto…');
+      for (var i = 0; i < passi.length; i++) {
+        var j = await jpegDaFile(files[0], passi[i][0], passi[i][1]);
+        if (j.blob.size <= MAX_BYTES) return { blob: j.blob, mime: 'image/jpeg', pagine: 1 };
+      }
+      throw new Error('La foto supera i 5 MB anche compressa: prova a rifarla.');
+    }
+    var JsPDF = await caricaJsPdf();
+    for (var k = 0; k < passi.length; k++) {
+      var pdf = await pdfDaFoto(files, passi[k][0], passi[k][1], JsPDF, fase);
+      if (pdf.size <= OBIETTIVO_PDF) return { blob: pdf, mime: 'application/pdf', pagine: files.length };
+      if (fase) fase('Il PDF è troppo pesante, lo alleggerisco…');
+    }
+    throw new Error('Il PDF supera i 5 MB anche compresso: carica meno pagine o foto meno pesanti.');
+  }
+
+  // XHR e non fetch: serve l'avanzamento dell'upload. status 0 = rete, timeout o annullato.
+  function invia(o) {
+    return new Promise(function (risolvi) {
+      var x = new XMLHttpRequest();
+      x.open('POST', o.workerUrl + '/upload?iscrizione=' + encodeURIComponent(o.iscrizione) + '&tipo=' + encodeURIComponent(o.tipo));
+      x.setRequestHeader('Authorization', 'Bearer ' + o.token);
+      x.timeout = TEMPO_INVIO;
+      if (o.onProgresso) x.upload.onprogress = function (e) { if (e.lengthComputable) o.onProgresso(e.loaded / e.total); };
+      x.onload = function () {
+        var corpo = null;
+        try { corpo = JSON.parse(x.responseText); } catch (e) { /* corpo non JSON: basta lo status */ }
+        risolvi({ status: x.status, corpo: corpo });
+      };
+      x.onerror = x.ontimeout = x.onabort = function () { risolvi({ status: 0, corpo: null }); };
+      x.send(o.blob);
+    });
+  }
+
+  // Lancia {status} se il Worker rifiuta; status 0 = rete o timeout.
+  async function scarica(o) {
+    var ac = new AbortController();
+    var t = setTimeout(function () { ac.abort(); }, TEMPO_DOWNLOAD);
+    try {
+      var r = await fetch(o.workerUrl + '/file?documento=' + encodeURIComponent(o.documento), {
+        headers: { Authorization: 'Bearer ' + o.token }, cache: 'no-store', signal: ac.signal
+      });
+      if (!r.ok) throw { status: r.status };
+      return await r.blob();
+    } catch (e) {
+      throw (e && typeof e.status === 'number') ? e : { status: 0 };
+    } finally { clearTimeout(t); }
+  }
+
   window.ISC_UPLOAD = {
     MAX_BYTES: MAX_BYTES, OBIETTIVO_PDF: OBIETTIVO_PDF, MAX_FOTO: MAX_FOTO,
-    pianifica: pianifica, passaggi: passaggi, messaggioErrore: messaggioErrore, eHeic: eHeic
+    pianifica: pianifica, passaggi: passaggi, messaggioErrore: messaggioErrore, eHeic: eHeic,
+    prepara: prepara, invia: invia, scarica: scarica
   };
 })();
