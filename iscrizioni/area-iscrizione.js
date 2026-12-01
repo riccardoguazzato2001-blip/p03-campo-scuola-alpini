@@ -56,6 +56,7 @@
   var cambiati = { f: {}, fa: {}, d: {}, i: {}, s: {} };
   var timer = null, inVolo = null, rilancia = false, tentativi = 0, timerRiprova = null;
   var paginaNascosta = false;   // fetch con keepalive mentre la pagina va via (M5)
+  var ultimoGiroRete = false;   // l'ultimo salvataggio e' fallito per la rete
 
   // ---------------------------------------------------------------------------
   // Utilita'
@@ -205,7 +206,14 @@
     if (c.p === 'd' && /^compagno_/.test(c.k)) aggiornaCompagni();
     if (c.p === 'd' && /^aps_/.test(c.k)) { st.i.socio_aps_confermato = erroriPasso(6).length === 0; cambiati.i.socio_aps_confermato = true; }
     // Gruppi radio: lo stato di errore va tolto a tutto il gruppo (B4).
-    gruppoDi(n).forEach(function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+    gruppoDi(n).forEach(function (x) { x.removeAttribute('aria-invalid'); descrittoDa(x, false); });
+  }
+
+  // Aggiunge o toglie solo il riferimento a #msg-passo, senza perdere gli altri (es. avviso genitore 2).
+  function descrittoDa(n, si) {
+    var t = (n.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== 'msg-passo'; });
+    if (si) t.push('msg-passo');
+    if (t.length) n.setAttribute('aria-describedby', t.join(' ')); else n.removeAttribute('aria-describedby');
   }
 
   function gruppoDi(n) {
@@ -255,7 +263,9 @@
     var v = st.f[k];
     if (typeof v !== 'string') return v;
     if (k === 'codice_fiscale') return v.toUpperCase().replace(/\s/g, '');
-    return k === 'data_nascita' ? v : pulisci(v);
+    if (k === 'data_nascita') return v;
+    v = pulisci(v);
+    return v === '' ? null : v;   // un solo modo di dire "vuoto" per lo staff e gli export (E34 giro 2 B-f)
   }
 
   // Colonne di figlio cambiate ma non salvabili perche' non valide (restano da salvare).
@@ -352,12 +362,19 @@
         var t = tipoErrore(r);
         if (t === 'permesso') { solaLettura('Non hai più i permessi per modificare questa iscrizione. Ricarica la pagina.'); return; }
         esiti[t] = true;
+        if (t === 'rete' || t === 'jwt') {
+          // Rete giu': inutile aspettare il tempo massimo anche per le altre parti (E34 giro 2 B-a).
+          parti.slice(i + 1).forEach(function (y) { y.prese.forEach(function (pk) { cambiati[pk[0]][pk[1]] = true; }); });
+          break;
+        }
       }
     }
+    ultimoGiroRete = esiti.rete || esiti.jwt;
     if (!modificabile) return;
     if (esiti.jwt) {
       var rs = await db.auth.refreshSession();
-      if (rs.error) {
+      var ritentabile = rs.error && (rs.error.name === 'AuthRetryableFetchError' || !rs.error.status);
+      if (rs.error && !ritentabile) {
         solaLettura('La sessione è scaduta: accedi di nuovo dall\'area genitori. Le modifiche degli ultimi secondi potrebbero non essere salvate.');
         return;
       }
@@ -392,8 +409,14 @@
   }
 
   // Aspetta che tutto sia salvato (cambio passo). Massimo 3 giri, e ogni chiamata ha un tempo massimo.
+  // Se un giro fallisce per la rete non si insiste: il passo cambia e il salvataggio riprova da solo.
+  // Limite noto (E34 giro 2 B-d): su pagehide con un salvataggio gia' in volo, le modifiche dell'ultimo
+  // secondo partono solo dopo la sua risposta e possono perdersi se la pagina e' gia' chiusa.
   async function svuotaCoda() {
-    for (var i = 0; i < 3 && modificabile && (daSalvare() || inVolo); i++) await salva();
+    for (var i = 0; i < 3 && modificabile && (daSalvare() || inVolo); i++) {
+      await salva();
+      if (ultimoGiroRete) break;
+    }
   }
 
   function solaLettura(testo) {
@@ -466,7 +489,7 @@
 
   function mostraErrori(lista) {
     lista.forEach(function (e) {
-      gruppoDi(e.n).forEach(function (x) { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', 'msg-passo'); });
+      gruppoDi(e.n).forEach(function (x) { x.setAttribute('aria-invalid', 'true'); descrittoDa(x, true); });
     });
     var nomi = lista.slice(0, 4).map(function (e) { return e.testo; }).join('; ');
     messaggio((lista.length === 1 ? 'Manca o va corretto: ' : 'Mancano o vanno corretti ' + lista.length + ' dati: ') +
@@ -786,6 +809,7 @@
       if (paginaNascosta) salva();
     });
     window.addEventListener('pagehide', function () { paginaNascosta = true; salva(); });
+    window.addEventListener('online', function () { tentativi = 0; if (daSalvare()) salva(); });   // E34 giro 2 B-e
     // Ritorno con "Indietro" dalla cache del browser (anche dopo un'uscita): si ricarica da zero, cosi'
     // il controllo della sessione rifa' tutto e i dati non restano a schermo. Review E34 5.4 M4.
     window.addEventListener('pageshow', function (e) {
