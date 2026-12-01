@@ -556,25 +556,157 @@
   // ---------------------------------------------------------------------------
   // Documenti e riepilogo
   // ---------------------------------------------------------------------------
+  // Stesso criterio di puo_caricare_doc nel DB (il Worker ricontrolla comunque): stagione aperta e
+  // pratica in bozza, oppure in "doc da rifare" solo per i documenti mancanti o da rifare.
+  // Un documento gia' verificato non si sostituisce. La ricevuta e' del 5.8.
+  function puoCaricare(d) {
+    if (!modificabile && iscr.stato !== 'doc_da_rifare') return false;
+    if (stagione.stato !== 'aperta') return false;
+    var fatto = d && d.caricato;
+    if (fatto && d.stato_verifica === 'ok') return false;
+    if (iscr.stato === 'bozza') return true;
+    return iscr.stato === 'doc_da_rifare' && (!fatto || d.stato_verifica === 'da_rifare');
+  }
+
+  var inCaricamento = {};   // tipo → true mentre si prepara o si invia: un solo upload per riga
+  var righeVive = {};       // tipo → controlli della riga disegnata adesso (la lista si ridisegna)
+  function rigaDi(tipo) {
+    return {
+      stato: function (t, e) { if (righeVive[tipo]) righeVive[tipo].stato(t, e); },
+      progresso: function (v) { if (righeVive[tipo]) righeVive[tipo].progresso(v); },
+      occupato: function (si) { if (righeVive[tipo]) righeVive[tipo].occupato(si); }
+    };
+  }
+
+  async function tokenAttuale() {
+    var s = (await db.auth.getSession()).data.session;
+    return s && s.user.id === utenteId ? s.access_token : null;
+  }
+
+  async function ricaricaDocumenti() {
+    var d = await db.from('documento').select('id, tipo, caricato, stato_verifica, nota').eq('iscrizione_id', iscr.id);
+    if (d.error) throw d.error;
+    documenti = d.data || [];
+  }
+
+  async function caricaDocumento(tipo, files) {
+    var U = window.ISC_UPLOAD;
+    var riga = rigaDi(tipo);
+    var p = U.pianifica(files, tipo);
+    if (p.errore) return riga.stato(p.errore, true);
+    var idIscr = iscr.id;   // se intanto la pagina cambia iscrizione o utente, non si tocca piu' niente
+    inCaricamento[tipo] = true;
+    riga.occupato(true);
+    try {
+      var pronto = await U.prepara(files, tipo, function (t) { riga.stato(t); });
+      var token = await tokenAttuale();
+      if (!token) { riga.stato(U.messaggioErrore(401), true); return; }
+      riga.stato('Invio in corso…');
+      var r = await U.invia({
+        workerUrl: cfg.workerUrl, token: token, iscrizione: idIscr, tipo: tipo, blob: pronto.blob,
+        onProgresso: function (x) { riga.progresso(x); }
+      });
+      if (iscr.id !== idIscr) return;
+      if (r.status !== 201) { riga.stato(U.messaggioErrore(r.status), true); return; }
+      await ricaricaDocumenti();
+      inCaricamento[tipo] = false;
+      if (passo === 7) disegnaDocumenti();
+      var nuova = document.querySelector('#documenti-lista li[data-tipo="' + tipo + '"] .isc-doc__stato');
+      if (nuova) nuova.textContent = 'Caricato' + (pronto.pagine > 1 ? ' (' + pronto.pagine + ' pagine)' : '') + '.';
+    } catch (e) {
+      riga.stato(e && e.message ? e.message : U.messaggioErrore(0), true);
+    } finally {
+      if (inCaricamento[tipo]) { inCaricamento[tipo] = false; riga.occupato(false); }
+    }
+  }
+
+  async function vediDocumento(d, riga) {
+    var U = window.ISC_UPLOAD;
+    try {
+      var token = await tokenAttuale();
+      if (!token) return riga.stato(U.messaggioErrore(401), true);
+      riga.stato('Apro il file…');
+      var blob = await U.scarica({ workerUrl: cfg.workerUrl, token: token, documento: d.id });
+      var url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      riga.stato('');
+    } catch (e) {
+      riga.stato(U.messaggioErrore(e && typeof e.status === 'number' ? e.status : 0), true);
+    }
+  }
+
+  function rigaDocumento(x, d) {
+    var tipo = x[0];
+    var li = el('li', { 'data-tipo': tipo });
+    var stato = 'mancante';
+    if (d && d.caricato) {
+      if (d.stato_verifica === 'da_rifare') { li.className = 'rifare'; stato = 'da rifare'; }
+      else if (d.stato_verifica === 'ok') { li.className = 'verificato'; stato = 'verificato'; }
+      else { li.className = 'caricato'; stato = 'caricato'; }
+    }
+    var idTesto = 'doc-' + tipo;
+    li.appendChild(el('span', { id: idTesto }, x[1]));
+    li.appendChild(el('span', { class: 'isc-aiuto' }, '(' + stato + ')'));
+    if (d && d.stato_verifica === 'da_rifare' && d.nota) li.appendChild(el('span', { class: 'isc-nota' }, 'Nota della segreteria: ' + d.nota));
+
+    var azioni = el('div', { class: 'isc-doc__azioni' });
+    var msg = el('span', { class: 'isc-doc__stato', role: 'status', 'aria-live': 'polite' });
+    var barra = el('div', { class: 'isc-progress__barra isc-doc__barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-labelledby': idTesto });
+    var riemp = el('span');
+    barra.appendChild(riemp);
+    barra.hidden = true;
+    var input = null, lab = null, vedi = null;
+    var riga = {
+      stato: function (t, errore) { msg.textContent = t || ''; msg.classList.toggle('isc-doc__stato--errore', !!errore); },
+      progresso: function (v) {
+        var n = Math.round(v * 100);
+        barra.hidden = false;
+        barra.setAttribute('aria-valuenow', String(n));
+        riemp.style.setProperty('--valore', n + '%');
+      },
+      occupato: function (si) {
+        if (input) input.disabled = si;
+        if (lab) lab.setAttribute('aria-disabled', si ? 'true' : 'false');
+        if (vedi) vedi.disabled = si;
+        if (!si) barra.hidden = true;
+      }
+    };
+    if (puoCaricare(d)) {
+      var idInput = 'file-' + tipo;
+      input = el('input', { type: 'file', id: idInput, class: 'sr-only', accept: 'image/*,application/pdf', 'aria-describedby': idTesto });
+      if (tipo !== 'foto') input.multiple = true;
+      lab = el('label', { for: idInput, class: 'isc-btn isc-btn-secondary isc-doc__carica' }, d && d.caricato ? 'Sostituisci' : 'Carica');
+      input.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(input.files || []);
+        input.value = '';   // si puo' riscegliere lo stesso file dopo un errore
+        if (!files.length || inCaricamento[tipo]) return;
+        caricaDocumento(tipo, files);
+      });
+      azioni.appendChild(input);
+      azioni.appendChild(lab);
+    }
+    if (d && d.caricato && d.id) {
+      vedi = el('button', { type: 'button', class: 'isc-link-btn', 'aria-describedby': idTesto }, 'Vedi');
+      vedi.addEventListener('click', function () { vediDocumento(d, riga); });
+      azioni.appendChild(vedi);
+    }
+    if (azioni.childNodes.length) li.appendChild(azioni);
+    li.appendChild(barra);
+    li.appendChild(msg);
+    righeVive[tipo] = riga;
+    if (inCaricamento[tipo]) { riga.occupato(true); riga.stato('Invio in corso…'); }
+    return li;
+  }
+
   function disegnaDocumenti() {
     var per = {};
     documenti.forEach(function (d) { per[d.tipo] = d; });
     var fatti = 0;
-    var righe = DOCUMENTI.map(function (x) {
-      var d = per[x[0]];
-      var li = el('li', null);
-      var stato = 'mancante';
-      if (d && d.caricato) {
-        if (d.stato_verifica === 'da_rifare') { li.className = 'rifare'; stato = 'da rifare'; }
-        else if (d.stato_verifica === 'ok') { li.className = 'verificato'; stato = 'verificato'; }
-        else { li.className = 'caricato'; stato = 'caricato'; }
-        if (x[0] !== 'foto' && d.stato_verifica !== 'da_rifare') fatti++;
-      }
-      li.appendChild(el('span', null, x[1]));
-      li.appendChild(el('span', { class: 'isc-aiuto' }, '(' + stato + ')'));
-      if (d && d.stato_verifica === 'da_rifare' && d.nota) li.appendChild(el('span', { class: 'isc-nota' }, 'Nota della segreteria: ' + d.nota));
-      return li;
+    documenti.forEach(function (d) {
+      if (d.caricato && d.tipo !== 'foto' && d.tipo !== 'ricevuta' && d.stato_verifica !== 'da_rifare') fatti++;
     });
+    var righe = DOCUMENTI.map(function (x) { return rigaDocumento(x, per[x[0]]); });
     $('documenti-lista').replaceChildren.apply($('documenti-lista'), righe);
     var prog = $('documenti-progress');
     var barra = el('div', { class: 'isc-progress__barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '7', 'aria-valuenow': String(fatti), 'aria-label': 'Documenti obbligatori caricati' });
@@ -755,7 +887,7 @@
       return errore('Prima di iscrivere un figlio completa i dati della famiglia nell\'area genitori (sezione "Dati della famiglia").');
     }
     var sanitario = await trovaOCreaSanitario();
-    var d = await db.from('documento').select('tipo, caricato, stato_verifica, nota').eq('iscrizione_id', iscr.id);
+    var d = await db.from('documento').select('id, tipo, caricato, stato_verifica, nota').eq('iscrizione_id', iscr.id);
     if (d.error) throw d.error;
     documenti = d.data || [];
 

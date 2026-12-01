@@ -9,7 +9,7 @@
 <meta name="description" content="Modulo di iscrizione al Campo Scuola Giovani Alpini di Almenno San Bartolomeo, area riservata ai genitori.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9h4+QNjOt3CgNFpdn6iqbeII0Hyi4PqjGT1QhTZFYlc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://iqfnjybpjuowuzhgcgch.supabase.co https://vemkkdwlijkdnwxiqktj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9h4+QNjOt3CgNFpdn6iqbeII0Hyi4PqjGT1QhTZFYlc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://iqfnjybpjuowuzhgcgch.supabase.co https://vemkkdwlijkdnwxiqktj.supabase.co https://alpini-iscrizioni-staging.campoalpinialmenno.workers.dev https://alpini-iscrizioni.campoalpinialmenno.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#1f4d34">
 <!-- Niente cookie-consent.js qui: niente Google Analytics ne' Google Fonts in una pagina che
      riceve i token di accesso nell'URL e mostra dati di minori. Nessun cookie, nessun banner. -->
@@ -704,8 +704,8 @@
         </section>
 
         <!-- ============================================================
-             PASSO 7 — Documenti (campo 35 + foto e scansione). Il caricamento e' il task 5.5:
-             qui solo l'elenco del cartaceo e lo stato letto da `documento`.
+             PASSO 7 — Documenti (campo 35 + foto e scansione). Righe, caricamento e "Vedi" li
+             disegna area-iscrizione.js (disegnaDocumenti) con iscrizioni/upload.js (task 5.5).
              ============================================================ -->
         <section class="isc-passo" data-passo="7" data-titolo="Documenti" aria-labelledby="passo-7-titolo" hidden>
           <h2 id="passo-7-titolo" class="isc-passo__titolo" tabindex="-1">Documenti da allegare</h2>
@@ -723,10 +723,9 @@
               <li>Carta d'identità</li>
             </ul>
           </div>
-          <p class="isc-aiuto">Foto o PDF, massimo 5 MB per file. Serve anche la scansione del modulo stampato e firmato a mano: il modulo precompilato da stampare lo trovi nel Riepilogo.</p>
+          <p class="isc-aiuto">Per ogni documento puoi fotografare le pagine (anche più foto: le uniamo noi in un PDF e le comprimiamo) oppure caricare un PDF fino a 5 MB. Serve anche la scansione del modulo stampato e firmato a mano: il modulo precompilato da stampare lo trovi nel Riepilogo.</p>
           <div class="isc-progress" id="documenti-progress"></div>
           <ul class="isc-checklist" id="documenti-lista"></ul>
-          <p class="isc-banner" id="documenti-avviso">Il caricamento dei documenti non è ancora attivo: arriverà a breve in questa pagina. Intanto puoi completare tutti gli altri passi.</p>
         </section>
 
         <!-- ============================================================
@@ -807,6 +806,7 @@
 <script src="iscrizioni/vendor/supabase-2.119.0.js" defer></script>
 <script src="iscrizioni/config.js?v=832efe4" defer></script>
 <script src="iscrizioni/cf.js?v=832efe4" defer></script>
+<script src="iscrizioni/upload.js?v=832efe4" defer></script>
 <script src="iscrizioni/area-iscrizione.js?v=832efe4" defer></script>
 </body>
 </html>

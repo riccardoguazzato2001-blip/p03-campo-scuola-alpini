@@ -10,13 +10,17 @@
       // Indirizzo esatto dei link nelle mail: deve stare nella lista Redirect URLs di Supabase.
       redirectUrl: 'http://127.0.0.1:8080/area-genitori.html',
       supabaseUrl: 'https://iqfnjybpjuowuzhgcgch.supabase.co',
-      supabaseKey: 'sb_publishable_A2VvG144MqvY__KVeDyPIA_lXRu42kf'
+      supabaseKey: 'sb_publishable_A2VvG144MqvY__KVeDyPIA_lXRu42kf',
+      // Worker Cloudflare dei documenti (upload/download, S3).
+      workerUrl: 'https://alpini-iscrizioni-staging.campoalpinialmenno.workers.dev'
     },
     produzione: {
       nome: 'produzione',
       redirectUrl: 'https://campoalpinialmenno.it/area-genitori.html',
       supabaseUrl: 'https://vemkkdwlijkdnwxiqktj.supabase.co',
-      supabaseKey: 'sb_publishable_PFhm3cbUykT_PHxmuWP7Pg_a4RORw7Z'
+      supabaseKey: 'sb_publishable_PFhm3cbUykT_PHxmuWP7Pg_a4RORw7Z',
+      // Worker Cloudflare dei documenti (upload/download, S3).
+      workerUrl: 'https://alpini-iscrizioni.campoalpinialmenno.workers.dev'
     }
   };
   var HOST = {
