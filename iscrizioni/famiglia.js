@@ -132,7 +132,7 @@
     } catch (e) {
       if (g === gen) messaggio('Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
     } finally {
-      blocca(f, false);
+      if (g === gen) blocca(f, false);
     }
   }
 
@@ -165,6 +165,10 @@
     messaggio('');
     $('famiglia').open = false;
     $('profilo-incompleto').hidden = true;
+    blocca($('form-famiglia'), false);
+    var badge = $('famiglia-stato');
+    badge.textContent = 'Da completare';
+    badge.className = 'isc-badge isc-badge--bozza';
   }
 
   document.addEventListener('isc:area', function (ev) {

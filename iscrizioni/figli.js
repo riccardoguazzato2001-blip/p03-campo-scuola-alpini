@@ -54,7 +54,10 @@
   function focusMessaggio() {
     var m = $('msg-figli');
     m.setAttribute('tabindex', '-1');
+    // Senza role=status mentre prende il focus: i lettori di schermo non lo leggono due volte.
+    m.removeAttribute('role');
     m.focus({ preventScroll: false });
+    setTimeout(function () { m.setAttribute('role', 'status'); }, 1000);
   }
 
   // ---------------------------------------------------------------------------
@@ -77,7 +80,7 @@
 
       var iscr = {}, turni = {}, docs = {};
       if (stag && elenco.length) {
-        var i = await db.from('iscrizione').select('id, figlio_id, stato, turno_id').eq('stagione_anno', stag.anno);
+        var i = await db.from('iscrizione').select('id, figlio_id, stato, turno_id, posto_riservato').eq('stagione_anno', stag.anno);
         if (g !== gen) return;
         if (i.error) throw i.error;
         (i.data || []).forEach(function (r) { iscr[r.figlio_id] = r; });
@@ -159,7 +162,8 @@
       else piede.appendChild(el('span'));
       var azioni = el('div', { class: 'isc-card-figlio__azioni' });
       // Pulsanti solo se l'azione e' possibile (la RLS e la RPC restano la difesa vera).
-      if (!r || BLOCCA_MODIFICA.indexOf(r.stato) < 0) {
+      // posto_riservato blocca come nel DB (figlio_modificabile). Review E34 5.3 giro 2 B5.
+      if (!r || (BLOCCA_MODIFICA.indexOf(r.stato) < 0 && !r.posto_riservato)) {
         var mod = el('button', { type: 'button', class: 'isc-btn isc-btn-secondary' }, 'Modifica');
         mod.setAttribute('aria-label', 'Modifica i dati di ' + f.nome);
         mod.addEventListener('click', function () { apriForm(f); });
@@ -255,9 +259,10 @@
       await carica();
       if (g === gen) focusMessaggio();
     } catch (e) {
-      if (g === gen) messaggio('msg-figlio', 'Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
+      // Se il dialog e' stato chiuso nel frattempo, l'errore va nel messaggio della pagina.
+      if (g === gen) messaggio($('figlio-dialog').open ? 'msg-figlio' : 'msg-figli', 'Salvataggio non riuscito. Riprova tra poco; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.', 'errore');
     } finally {
-      bloccaForm(form, false);
+      if (g === gen) bloccaForm(form, false);
     }
   }
 
@@ -297,8 +302,10 @@
     } catch (e) {
       if (g === gen) messaggio('msg-elimina', 'Eliminazione non riuscita. Riprova tra poco.', 'errore');
     } finally {
-      btn.dataset.inCorso = '';
-      btn.setAttribute('aria-disabled', 'false');
+      if (g === gen) {
+        btn.dataset.inCorso = '';
+        btn.setAttribute('aria-disabled', 'false');
+      }
     }
   }
 
@@ -315,6 +322,11 @@
     daEliminare = null;
     ['figlio-dialog', 'elimina-dialog'].forEach(function (d) { if ($(d).open) $(d).close(); });
     $('form-figlio').reset();
+    // Le richieste del genitore precedente non sbloccano piu' nulla (finally con gen): sblocca qui.
+    bloccaForm($('form-figlio'), false);
+    $('elimina-conferma').dataset.inCorso = '';
+    $('elimina-conferma').setAttribute('aria-disabled', 'false');
+    $('figli-lista').removeAttribute('aria-busy');
     messaggio('msg-figli', '');
     messaggio('msg-figlio', '');
     messaggio('msg-elimina', '');
