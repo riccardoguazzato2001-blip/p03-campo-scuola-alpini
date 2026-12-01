@@ -31,14 +31,18 @@
     bozza: 'Bozza', inviata: 'Inviata', doc_da_rifare: 'Documento da rifare', accettata: 'Accettata',
     attesa: 'Lista d\'attesa', rifiutata: 'Rifiutata', ritirata: 'Ritirata'
   };
-  // Colonne di `figlio` che il DB vuole sempre valide (not null / check): si mandano solo se lo sono.
+  // Colonne di `figlio` che il DB vuole sempre valide (not null / check): si mandano solo se lo sono,
+  // altrimenti restano "da salvare" e la pagina lo dice (mai "Salvato"). Il CF vuoto non cancella quello
+  // registrato: e' obbligatorio, si salva solo quando e' valido. Review E34 5.4 M2.
   var FIGLIO_VALIDI = {
     nome: function (v) { return !!v && v.length <= 80; },
     cognome: function (v) { return !!v && v.length <= 80; },
     data_nascita: function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && v > '2000-01-01'; },
-    codice_fiscale: function (v) { return v === null || /^[A-Z0-9]{16}$/.test(v); },
-    sesso: function (v) { return v === null || v === 'M' || v === 'F'; }
+    codice_fiscale: function (v) { return window.ISC_CF_VALIDO(v || ''); },
+    sesso: function (v) { return v === 'M' || v === 'F'; }
   };
+  var TENTATIVI_MAX = 8;
+  var TIMEOUT_RETE = 15000;
 
   var db = null;
   var utenteId = null;
@@ -48,8 +52,10 @@
   var passo = 1, nPassi = 0;
   var visitati = {};
   var st = { f: {}, fa: {}, d: {}, i: {}, s: {} };
-  var sporco = { figlio: false, iscr: false, san: false };
+  // Chiavi cambiate e non ancora salvate, per parte. Si manda solo questo: il DB le unisce (salva_bozza).
+  var cambiati = { f: {}, fa: {}, d: {}, i: {}, s: {} };
   var timer = null, inVolo = null, rilancia = false, tentativi = 0, timerRiprova = null;
+  var paginaNascosta = false;   // fetch con keepalive mentre la pagina va via (M5)
 
   // ---------------------------------------------------------------------------
   // Utilita'
@@ -87,7 +93,6 @@
     return c;
   }
   function campo(n) { var p = n.dataset.campo.split(':'); return { p: p[0], k: p[1] }; }
-  function bersaglio(p) { return p === 'f' || p === 'fa' ? 'figlio' : p === 's' ? 'san' : 'iscr'; }
 
   function mostra(id) {
     VISTE.forEach(function (v) { $(v).hidden = v !== id; });
@@ -194,13 +199,18 @@
   function aggiornaStato(n) {
     var c = campo(n);
     var v = leggiCampo(n);
-    if (c.p === 'f' && (c.k === 'codice_fiscale' || c.k === 'sesso') && v === '') v = null;
     st[c.p][c.k] = v;
-    sporco[bersaglio(c.p)] = true;
+    cambiati[c.p][c.k] = true;
     if (c.p === 'd' && c.k === 'classe') aggiornaTurno();
     if (c.p === 'd' && /^compagno_/.test(c.k)) aggiornaCompagni();
-    if (c.p === 'd' && /^aps_/.test(c.k)) { st.i.socio_aps_confermato = erroriPasso(6).length === 0; sporco.iscr = true; }
-    n.removeAttribute('aria-invalid');
+    if (c.p === 'd' && /^aps_/.test(c.k)) { st.i.socio_aps_confermato = erroriPasso(6).length === 0; cambiati.i.socio_aps_confermato = true; }
+    // Gruppi radio: lo stato di errore va tolto a tutto il gruppo (B4).
+    gruppoDi(n).forEach(function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+  }
+
+  function gruppoDi(n) {
+    if (n.type !== 'radio') return [n];
+    return Array.prototype.slice.call($('form-iscrizione').querySelectorAll('input[type="radio"][name="' + n.name + '"]'));
   }
 
   function turnoDellaClasse(classe) {
@@ -212,7 +222,7 @@
 
   function aggiornaTurno() {
     var t = turnoDellaClasse(st.d.classe);
-    if ((t ? t.id : null) !== st.i.turno_id) { st.i.turno_id = t ? t.id : null; sporco.iscr = true; }
+    if ((t ? t.id : null) !== st.i.turno_id) { st.i.turno_id = t ? t.id : null; cambiati.i.turno_id = true; }
     mostraTurno();
   }
 
@@ -234,35 +244,52 @@
       return pulisci((st.d['compagno_' + i + '_cognome'] || '') + ' ' + (st.d['compagno_' + i + '_nome'] || ''));
     }).filter(Boolean);
     st.i.compagni_tenda = lista;
-    sporco.iscr = true;
+    cambiati.i.compagni_tenda = true;
   }
 
   // ---------------------------------------------------------------------------
   // Salvataggio automatico
   // ---------------------------------------------------------------------------
-  function datiFiglio() {
-    var r = {};
-    ['nome', 'cognome', 'data_nascita', 'sesso', 'luogo_nascita', 'nazionalita', 'codice_fiscale'].forEach(function (k) {
-      if (!Object.prototype.hasOwnProperty.call(st.f, k)) return;
-      var v = st.f[k];
-      if (typeof v === 'string') v = k === 'data_nascita' ? v : pulisci(v);
-      if (k === 'codice_fiscale' && v) v = v.toUpperCase().replace(/\s/g, '');
-      if (FIGLIO_VALIDI[k] ? FIGLIO_VALIDI[k](v) : true) r[k] = (v === '' ? null : v);
-    });
-    r.anagrafica = Object.assign({}, st.fa);
-    return r;
+  // Valore di una colonna di figlio come lo vuole il DB.
+  function valoreFiglio(k) {
+    var v = st.f[k];
+    if (typeof v !== 'string') return v;
+    if (k === 'codice_fiscale') return v.toUpperCase().replace(/\s/g, '');
+    return k === 'data_nascita' ? v : pulisci(v);
   }
 
-  function datiIscrizione() {
-    return {
-      dati: Object.assign({}, st.d),
-      turno_id: st.i.turno_id || null,
-      pagamento_modalita: st.i.pagamento_modalita || null,
-      album: !!st.i.album,
-      fattura: !!st.i.fattura,
-      socio_aps_confermato: !!st.i.socio_aps_confermato,
-      compagni_tenda: (st.i.compagni_tenda || []).slice(0, 2)
-    };
+  // Colonne di figlio cambiate ma non salvabili perche' non valide (restano da salvare).
+  function figlioNonValidi() {
+    return Object.keys(cambiati.f).filter(function (k) { return FIGLIO_VALIDI[k] && !FIGLIO_VALIDI[k](valoreFiglio(k)); });
+  }
+
+  // Le parti da mandare adesso: { b: bersaglio, prese: [[parte, chiave]], colonne, toppa }.
+  function preparaParti() {
+    var parti = [];
+    var nonValidi = figlioNonValidi();
+    var col = {}, toppa = {}, prese = [];
+    Object.keys(cambiati.f).forEach(function (k) {
+      if (nonValidi.indexOf(k) >= 0) return;
+      col[k] = valoreFiglio(k); prese.push(['f', k]);
+    });
+    Object.keys(cambiati.fa).forEach(function (k) { toppa[k] = st.fa[k]; prese.push(['fa', k]); });
+    if (prese.length) parti.push({ b: 'figlio', prese: prese, colonne: col, toppa: toppa });
+
+    col = {}; toppa = {}; prese = [];
+    Object.keys(cambiati.i).forEach(function (k) {
+      var v = st.i[k];
+      if (k === 'compagni_tenda') v = (v || []).slice(0, 2);
+      else if (k === 'album' || k === 'fattura' || k === 'socio_aps_confermato') v = !!v;
+      else v = v || null;
+      col[k] = v; prese.push(['i', k]);
+    });
+    Object.keys(cambiati.d).forEach(function (k) { toppa[k] = st.d[k]; prese.push(['d', k]); });
+    if (prese.length) parti.push({ b: 'iscrizione', prese: prese, colonne: col, toppa: toppa });
+
+    toppa = {}; prese = [];
+    Object.keys(cambiati.s).forEach(function (k) { toppa[k] = st.s[k]; prese.push(['s', k]); });
+    if (prese.length) parti.push({ b: 'sanitario', prese: prese, colonne: null, toppa: toppa });
+    return parti;
   }
 
   function programma() {
@@ -272,7 +299,9 @@
     timer = setTimeout(salva, ATTESA_SALVATAGGIO);
   }
 
-  function daSalvare() { return sporco.figlio || sporco.iscr || sporco.san; }
+  function daSalvare() {
+    return ['f', 'fa', 'd', 'i', 's'].some(function (p) { return Object.keys(cambiati[p]).length > 0; });
+  }
 
   function salva() {
     clearTimeout(timer); timer = null;
@@ -287,42 +316,82 @@
     return inVolo;
   }
 
-  async function invia() {
-    var pezzi = [];
-    if (sporco.figlio) pezzi.push(['figlio', 'figlio', figlio.id, datiFiglio()]);
-    if (sporco.iscr) pezzi.push(['iscr', 'iscrizione', iscr.id, datiIscrizione()]);
-    if (sporco.san) pezzi.push(['san', 'iscrizione_sanitario', iscr.id, { dati: Object.assign({}, st.s) }]);
-    pezzi.forEach(function (p) { sporco[p[0]] = false; });   // le modifiche che arrivano adesso li rimettono a true
-    statoSalvataggio('Salvataggio…');
-    try {
-      for (var i = 0; i < pezzi.length; i++) {
-        var p = pezzi[i];
-        var chiave = p[1] === 'iscrizione_sanitario' ? 'iscrizione_id' : 'id';
-        var r = await db.from(p[1]).update(p[3]).eq(chiave, p[2]).select(chiave);
-        if (r.error) throw r.error;
-        if (!r.data || !r.data.length) {
-          solaLettura('Non è più possibile modificare questa iscrizione: le iscrizioni potrebbero essere state sospese o la segreteria ha già preso in carico la pratica. Ricarica la pagina per vedere lo stato aggiornato.');
-          return;
-        }
-        pezzi[i] = null;
-      }
-      tentativi = 0;
-      var ora = new Date();
-      statoSalvataggio(daSalvare() ? 'Modifiche da salvare…' : 'Salvato alle ' + String(ora.getHours()).padStart(2, '0') + ':' + String(ora.getMinutes()).padStart(2, '0'));
-    } catch (e) {
-      // Quello che non e' partito torna da salvare; si riprova con attesa crescente.
-      pezzi.forEach(function (p) { if (p) sporco[p[0]] = true; });
-      if (e && e.code === '42501') {
-        solaLettura('Non hai più i permessi per modificare questa iscrizione. Ricarica la pagina.');
-        return;
-      }
-      tentativi++;
-      statoSalvataggio('Non salvato: riprovo tra poco. Controlla la connessione.');
-      timerRiprova = setTimeout(salva, Math.min(30000, 2000 * Math.pow(2, tentativi)));
-    }
+  // rete: si riprova; jwt: si rinnova la sessione e si riprova; fisso: inutile riprovare da soli.
+  // Review E34 5.4 M3.
+  function tipoErrore(r) {
+    var e = r.error || {};
+    if (!r.status || r.status >= 500 || e.name === 'AbortError') return 'rete';
+    if (r.status === 401 || e.code === 'PGRST301' || e.code === 'PGRST303') return 'jwt';
+    if (e.code === '42501') return 'permesso';
+    return 'fisso';
   }
 
-  // Aspetta che tutto sia salvato (cambio passo). Dopo 3 giri lascia proseguire comunque.
+  async function invia() {
+    var parti = preparaParti();
+    // Tolte prima di partire: le modifiche che arrivano durante il volo le rimettono.
+    parti.forEach(function (x) { x.prese.forEach(function (pk) { delete cambiati[pk[0]][pk[1]]; }); });
+    var esiti = { rete: false, jwt: false, fisso: false };
+    if (parti.length) statoSalvataggio('Salvataggio…');
+    // Una chiamata per parte: un errore su una non blocca le altre.
+    for (var i = 0; i < parti.length && modificabile; i++) {
+      var x = parti[i], r;
+      try {
+        var q = db.rpc('salva_bozza', { p_iscrizione: iscr.id, p_bersaglio: x.b, p_colonne: x.colonne, p_toppa: x.toppa });
+        // Tempo massimo: con una rete appesa il cambio di passo non resta bloccato (M6).
+        if (window.AbortSignal && typeof AbortSignal.timeout === 'function') q = q.abortSignal(AbortSignal.timeout(TIMEOUT_RETE));
+        r = await q;
+      } catch (e) {
+        r = { error: e, status: 0 };
+      }
+      if (!r.error && r.data === 0) {
+        solaLettura('Non è più possibile modificare questa iscrizione: le iscrizioni potrebbero essere state sospese o la segreteria ha già preso in carico la pratica. Ricarica la pagina per vedere lo stato aggiornato.');
+        return;
+      }
+      if (r.error) {
+        x.prese.forEach(function (pk) { cambiati[pk[0]][pk[1]] = true; });
+        var t = tipoErrore(r);
+        if (t === 'permesso') { solaLettura('Non hai più i permessi per modificare questa iscrizione. Ricarica la pagina.'); return; }
+        esiti[t] = true;
+      }
+    }
+    if (!modificabile) return;
+    if (esiti.jwt) {
+      var rs = await db.auth.refreshSession();
+      if (rs.error) {
+        solaLettura('La sessione è scaduta: accedi di nuovo dall\'area genitori. Le modifiche degli ultimi secondi potrebbero non essere salvate.');
+        return;
+      }
+      esiti.rete = true;
+    }
+    if (esiti.fisso) {
+      statoSalvataggio('Alcuni dati non si salvano. Ricarica la pagina; se succede ancora scrivi a iscrizioni@campoalpinialmenno.it.');
+      return;
+    }
+    if (esiti.rete) {
+      tentativi++;
+      if (tentativi <= TENTATIVI_MAX) {
+        statoSalvataggio('Non salvato: riprovo tra poco. Controlla la connessione.');
+        timerRiprova = setTimeout(salva, Math.min(30000, 2000 * Math.pow(2, tentativi)));
+      } else {
+        statoSalvataggio('Non salvato: controlla la connessione. Riprovo alla prossima modifica.');
+      }
+      return;
+    }
+    tentativi = 0;
+    var nonValidi = figlioNonValidi();
+    if (nonValidi.length) {
+      statoSalvataggio('Salvato tutto tranne: ' + nonValidi.map(function (k) {
+        var n = document.querySelector('[data-campo="f:' + k + '"]');
+        return n ? etichetta(n) : k;
+      }).join(', ') + ' (da completare o correggere).');
+      return;
+    }
+    var ora = new Date();
+    statoSalvataggio(daSalvare() ? 'Modifiche da salvare…'
+      : 'Salvato alle ' + String(ora.getHours()).padStart(2, '0') + ':' + String(ora.getMinutes()).padStart(2, '0'));
+  }
+
+  // Aspetta che tutto sia salvato (cambio passo). Massimo 3 giri, e ogni chiamata ha un tempo massimo.
   async function svuotaCoda() {
     for (var i = 0; i < 3 && modificabile && (daSalvare() || inVolo); i++) await salva();
   }
@@ -350,7 +419,10 @@
       var lg = g && g.querySelector('legend');
       return lg ? pulisci(lg.textContent) : 'Scelta';
     }
-    if (n.type === 'checkbox') return pulisci(n.closest('label').textContent);
+    if (n.type === 'checkbox') {
+      var t = pulisci(n.closest('label').textContent);
+      return t.length > 70 ? t.slice(0, 67).replace(/\s+\S*$/, '') + '…' : t;   // le spunte APS hanno frasi lunghe
+    }
     var l = n.id && document.querySelector('label[for="' + n.id + '"]');
     return l ? pulisci(l.textContent) : n.id;
   }
@@ -393,7 +465,9 @@
   }
 
   function mostraErrori(lista) {
-    lista.forEach(function (e) { e.n.setAttribute('aria-invalid', 'true'); });
+    lista.forEach(function (e) {
+      gruppoDi(e.n).forEach(function (x) { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', 'msg-passo'); });
+    });
     var nomi = lista.slice(0, 4).map(function (e) { return e.testo; }).join('; ');
     messaggio((lista.length === 1 ? 'Manca o va corretto: ' : 'Mancano o vanno corretti ' + lista.length + ' dati: ') +
       nomi + (lista.length > 4 ? '…' : '') + '.', 'errore');
@@ -410,9 +484,9 @@
     var nodi = sezioni().map(function (s) {
       var n = Number(s.dataset.passo);
       var li = el('li');
-      if (n === passo) li.setAttribute('aria-current', 'step');
-      else if (visitati[n] && n <= 6 && erroriPasso(n).length === 0) li.className = 'fatto';
       var b = el('button', { type: 'button' }, s.dataset.titolo);
+      if (n === passo) { li.setAttribute('aria-current', 'step'); b.setAttribute('aria-current', 'step'); }
+      else if (visitati[n] && n <= 6 && erroriPasso(n).length === 0) { li.className = 'fatto'; b.appendChild(el('span', { class: 'sr-only' }, ', completato')); }
       b.addEventListener('click', function () { vai(n); });
       li.appendChild(b);
       return li;
@@ -527,6 +601,7 @@
       li2.appendChild(el('span', null, ': ' + r.data.map(function (k) { return nomi[k] || k; }).join('; ')));
       ul.appendChild(li2);
     }
+    if (r.error) ul.appendChild(el('li', null, 'Non è stato possibile controllare i documenti: riprova più tardi.'));
     if (ul.childNodes.length) cont.replaceChildren(ul);
     else cont.replaceChildren(el('p', { class: 'isc-msg isc-msg--ok' }, 'Non manca niente: tutti i dati e i documenti ci sono.'));
   }
@@ -576,7 +651,7 @@
       var tr = el('tr');
       [['nome', 'nome del farmaco'], ['posologia', 'posologia'], ['note', 'note']].forEach(function (x) {
         var td = el('td');
-        td.appendChild(el('input', { type: 'text', id: 'farmaco-' + i + '-' + x[0], maxlength: '200',
+        td.appendChild(el('input', { type: 'text', id: 'farmaco-' + i + '-' + x[0], maxlength: '200', autocomplete: 'off',
           'aria-label': 'Farmaco ' + i + ', ' + x[1], 'data-campo': 's:farmaco_' + i + '_' + x[0] }));
         tr.appendChild(td);
       });
@@ -602,6 +677,7 @@
     var r = await q();
     if (r.error) throw r.error;
     if (r.data || stagione.stato !== 'aperta') return r.data;
+    if (!famigliaCompleta(genitore)) return 'famiglia';   // niente bozza (e niente promemoria) senza i dati della famiglia (B1)
     var ins = await db.from('iscrizione').insert({ figlio_id: figlio.id, stagione_anno: stagione.anno }).select(COLONNE_ISCR).single();
     if (ins.error && ins.error.code === '23505') { r = await q(); if (r.error) throw r.error; return r.data; } // seconda scheda aperta
     if (ins.error) throw ins.error;
@@ -641,6 +717,9 @@
     turni = t.data || [];
 
     iscr = await trovaOCreaIscrizione();
+    if (iscr === 'famiglia') {
+      return errore('Prima di iscrivere un figlio completa i dati della famiglia nell\'area genitori (sezione "Dati della famiglia").');
+    }
     if (!iscr) {
       return errore(stagione.stato === 'bozza'
         ? 'Le iscrizioni ' + stagione.anno + ' apriranno a breve.'
@@ -702,8 +781,19 @@
     document.querySelectorAll('[data-vai-passo]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); vai(Number(a.dataset.vaiPasso)); });
     });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') salva(); });
-    window.addEventListener('pagehide', function () { salva(); });
+    document.addEventListener('visibilitychange', function () {
+      paginaNascosta = document.visibilityState === 'hidden';
+      if (paginaNascosta) salva();
+    });
+    window.addEventListener('pagehide', function () { paginaNascosta = true; salva(); });
+    // Ritorno con "Indietro" dalla cache del browser (anche dopo un'uscita): si ricarica da zero, cosi'
+    // il controllo della sessione rifa' tutto e i dati non restano a schermo. Review E34 5.4 M4.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      paginaNascosta = false;
+      $('vista-wizard').hidden = true;
+      window.location.reload();
+    });
     window.addEventListener('beforeunload', function (e) {
       if (modificabile && (daSalvare() || inVolo)) { salva(); e.preventDefault(); e.returnValue = ''; }
     });
@@ -719,7 +809,10 @@
       b.hidden = false;
     }
     db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
-      auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true }
+      auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true },
+      // Mentre la pagina va via (scheda nascosta, chiusura) le richieste partono con keepalive, cosi'
+      // il browser non le interrompe. Review E34 5.4 M5.
+      global: { fetch: function (u, o) { return window.fetch(u, paginaNascosta ? Object.assign({}, o, { keepalive: true }) : o); } }
     });
     var s = (await db.auth.getSession()).data.session;
     if (!s) { window.location.replace('area-genitori.html'); return; }

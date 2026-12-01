@@ -351,6 +351,14 @@
     });
   }
 
+  // Ritorno con "Indietro" dalla cache del browser (es. dopo l'uscita): si ricarica, cosi' nomi e dati
+  // del genitore precedente non restano a schermo. Review E34 5.4 M4.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    $('vista-area').hidden = true;
+    window.location.reload();
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avviaSicuro);
   else avviaSicuro();
 })();

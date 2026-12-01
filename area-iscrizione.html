@@ -100,7 +100,7 @@
         </div>
         <p class="isc-wiz__salvataggio" id="stato-salvataggio" role="status" aria-live="polite"></p>
       </div>
-      <p class="isc-banner" id="banner-sola-lettura" hidden></p>
+      <p class="isc-banner" id="banner-sola-lettura" role="alert" hidden></p>
 
       <nav aria-label="Passi dell'iscrizione">
         <ol class="isc-stepper isc-wiz__stepper" id="stepper"></ol>
@@ -438,11 +438,11 @@
           <div class="mod-grid mod-grid-1">
             <div class="mod-field">
               <label for="allergie">Allergie e intolleranze alimentari</label>
-              <textarea id="allergie" rows="2" data-campo="s:allergie" data-obbl maxlength="2000"></textarea>
+              <textarea id="allergie" rows="2" data-campo="s:allergie" data-obbl maxlength="2000" autocomplete="off"></textarea>
             </div>
             <div class="mod-field">
               <label for="patologie">Patologie e/o terapie in atto o previste</label>
-              <textarea id="patologie" rows="2" data-campo="s:patologie" data-obbl maxlength="2000"></textarea>
+              <textarea id="patologie" rows="2" data-campo="s:patologie" data-obbl maxlength="2000" autocomplete="off"></textarea>
             </div>
           </div>
         </section>
