@@ -568,25 +568,35 @@
     return iscr.stato === 'doc_da_rifare' && (!fatto || d.stato_verifica === 'da_rifare');
   }
 
-  var inCaricamento = {};   // tipo → true mentre si prepara o si invia: un solo upload per riga
-  var righeVive = {};       // tipo → controlli della riga disegnata adesso (la lista si ridisegna)
+  // Stato di ogni riga per tipo, tenuto fuori dal DOM: la lista si ridisegna (dopo un caricamento, al
+  // ritorno sul passo 7) e messaggi, avanzamento e file aperti non devono perdersi. Review E34 5.5 B3.
+  var righe = {};
+  function statoRiga(tipo) {
+    if (!righe[tipo]) righe[tipo] = { occupato: false, vedendo: false, testo: '', errore: false, fase: '', progresso: null, apri: null, ui: null };
+    return righe[tipo];
+  }
+  function inCorso() {
+    return Object.keys(righe).some(function (t) { return righe[t].occupato; });
+  }
   function rigaDi(tipo) {
+    var r = statoRiga(tipo);
+    var ui = function () { return r.ui; };
     return {
-      stato: function (t, e) { if (righeVive[tipo]) righeVive[tipo].stato(t, e); },
-      progresso: function (v) { if (righeVive[tipo]) righeVive[tipo].progresso(v); },
-      occupato: function (si) { if (righeVive[tipo]) righeVive[tipo].occupato(si); }
+      stato: function (t, e) { r.testo = t || ''; r.errore = !!e; r.fase = ''; if (ui()) ui().mostra(); },
+      fase: function (t) { r.fase = t || ''; if (ui()) ui().mostra(); },
+      progresso: function (v) { r.progresso = v; if (ui()) ui().mostra(); },
+      occupato: function (si) { r.occupato = si; if (!si) { r.progresso = null; r.fase = ''; } if (ui()) ui().mostra(); }
     };
   }
 
+  // Token valido dell'utente della pagina. Lancia {status}: 401 senza sessione, 0 se il rinnovo
+  // fallisce per la rete (non e' una sessione scaduta: review E34 5.5 B2).
   async function tokenAttuale() {
-    var s = (await db.auth.getSession()).data.session;
-    return s && s.user.id === utenteId ? s.access_token : null;
-  }
-
-  async function ricaricaDocumenti() {
-    var d = await db.from('documento').select('id, tipo, caricato, stato_verifica, nota').eq('iscrizione_id', iscr.id);
-    if (d.error) throw d.error;
-    documenti = d.data || [];
+    var r = await db.auth.getSession();
+    if (r.error) throw { status: r.error.status === 400 || r.error.status === 401 ? 401 : 0 };
+    var s = r.data.session;
+    if (!s || s.user.id !== utenteId) throw { status: 401 };
+    return s.access_token;
   }
 
   async function caricaDocumento(tipo, files) {
@@ -594,50 +604,63 @@
     var riga = rigaDi(tipo);
     var p = U.pianifica(files, tipo);
     if (p.errore) return riga.stato(p.errore, true);
+    // Un caricamento alla volta in tutta la pagina: 12 foto da 12 MP in due righe insieme
+    // raddoppiano la memoria sul telefono (review E34 5.5 B6).
+    if (inCorso()) return riga.stato('Attendi la fine del caricamento in corso, poi riprova.', true);
     var idIscr = iscr.id;   // se intanto la pagina cambia iscrizione o utente, non si tocca piu' niente
-    inCaricamento[tipo] = true;
     riga.occupato(true);
+    riga.stato(files.length > 1 ? 'Preparo il PDF con ' + files.length + ' foto…' : 'Preparo il file…');
     try {
-      var pronto = await U.prepara(files, tipo, function (t) { riga.stato(t); });
+      var pronto = await U.prepara(files, tipo, function (t) { riga.fase(t); });
       var token = await tokenAttuale();
-      if (!token) { riga.stato(U.messaggioErrore(401), true); return; }
       riga.stato('Invio in corso…');
       var r = await U.invia({
         workerUrl: cfg.workerUrl, token: token, iscrizione: idIscr, tipo: tipo, blob: pronto.blob,
         onProgresso: function (x) { riga.progresso(x); }
       });
       if (iscr.id !== idIscr) return;
-      if (r.status !== 201) { riga.stato(U.messaggioErrore(r.status), true); return; }
-      await ricaricaDocumenti();
-      inCaricamento[tipo] = false;
+      if (r.status !== 201) return riga.stato(U.messaggioErrore(r.status), true);
+      // Il file e' salvato: l'elenco si aggiorna dalla risposta del Worker, senza una seconda
+      // richiesta che potrebbe fallire e far credere a un errore (review E34 5.5 M3).
+      var c = r.corpo || {};
+      documenti = documenti.filter(function (x) { return x.tipo !== tipo; });
+      documenti.push({ id: c.id, tipo: tipo, caricato: true, stato_verifica: c.stato_verifica || 'da_verificare', nota: null });
+      statoRiga(tipo).apri = null;
+      riga.occupato(false);
+      riga.stato('Caricato' + (pronto.pagine > 1 ? ' (' + pronto.pagine + ' pagine)' : '') + '.');
       if (passo === 7) disegnaDocumenti();
-      var nuova = document.querySelector('#documenti-lista li[data-tipo="' + tipo + '"] .isc-doc__stato');
-      if (nuova) nuova.textContent = 'Caricato' + (pronto.pagine > 1 ? ' (' + pronto.pagine + ' pagine)' : '') + '.';
     } catch (e) {
-      riga.stato(e && e.message ? e.message : U.messaggioErrore(0), true);
+      riga.stato(U.testoErrore(e), true);
     } finally {
-      if (inCaricamento[tipo]) { inCaricamento[tipo] = false; riga.occupato(false); }
+      if (statoRiga(tipo).occupato) riga.occupato(false);
     }
   }
 
-  async function vediDocumento(d, riga) {
+  // "Vedi" senza popup: Safari blocca window.open dopo un'attesa e Chrome Android non apre i PDF
+  // in blob:. Le immagini si vedono nella riga, i PDF diventano un link da toccare (review E34 5.5 M1-M2).
+  async function vediDocumento(d) {
     var U = window.ISC_UPLOAD;
+    var r = statoRiga(d.tipo), riga = rigaDi(d.tipo);
+    if (r.vedendo) return;
+    r.vedendo = true;
+    riga.stato('Apro il file…');
     try {
       var token = await tokenAttuale();
-      if (!token) return riga.stato(U.messaggioErrore(401), true);
-      riga.stato('Apro il file…');
       var blob = await U.scarica({ workerUrl: cfg.workerUrl, token: token, documento: d.id });
-      var url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener');
-      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-      riga.stato('');
+      if (r.apri) URL.revokeObjectURL(r.apri.url);
+      r.apri = { url: URL.createObjectURL(blob), pdf: blob.type === 'application/pdf' };
+      riga.stato(r.apri.pdf ? 'File pronto: tocca "Apri il PDF".' : '');
     } catch (e) {
-      riga.stato(U.messaggioErrore(e && typeof e.status === 'number' ? e.status : 0), true);
+      riga.stato(U.testoErrore(e), true);
+    } finally {
+      r.vedendo = false;
+      if (r.ui) r.ui.mostra();
     }
   }
 
   function rigaDocumento(x, d) {
     var tipo = x[0];
+    var r = statoRiga(tipo);
     var li = el('li', { 'data-tipo': tipo });
     var stato = 'mancante';
     if (d && d.caricato) {
@@ -652,50 +675,66 @@
 
     var azioni = el('div', { class: 'isc-doc__azioni' });
     var msg = el('span', { class: 'isc-doc__stato', role: 'status', 'aria-live': 'polite' });
+    // Le fasi ("Preparo la pagina 3 di 12…") si vedono ma non si annunciano: con 12 foto sarebbero decine (B5).
+    var fase = el('span', { class: 'isc-doc__fase', 'aria-hidden': 'true' });
     var barra = el('div', { class: 'isc-progress__barra isc-doc__barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-labelledby': idTesto });
     var riemp = el('span');
     barra.appendChild(riemp);
-    barra.hidden = true;
-    var input = null, lab = null, vedi = null;
-    var riga = {
-      stato: function (t, errore) { msg.textContent = t || ''; msg.classList.toggle('isc-doc__stato--errore', !!errore); },
-      progresso: function (v) {
-        var n = Math.round(v * 100);
-        barra.hidden = false;
-        barra.setAttribute('aria-valuenow', String(n));
-        riemp.style.setProperty('--valore', n + '%');
-      },
-      occupato: function (si) {
-        if (input) input.disabled = si;
-        if (lab) lab.setAttribute('aria-disabled', si ? 'true' : 'false');
-        if (vedi) vedi.disabled = si;
-        if (!si) barra.hidden = true;
-      }
-    };
+    var vista = el('div', { class: 'isc-doc__vista' });
+    var lab = null;
     if (puoCaricare(d)) {
       var idInput = 'file-' + tipo;
-      input = el('input', { type: 'file', id: idInput, class: 'sr-only', accept: 'image/*,application/pdf', 'aria-describedby': idTesto });
+      var input = el('input', { type: 'file', id: idInput, class: 'sr-only', accept: 'image/*,application/pdf', 'aria-describedby': idTesto });
       if (tipo !== 'foto') input.multiple = true;
       lab = el('label', { for: idInput, class: 'isc-btn isc-btn-secondary isc-doc__carica' }, d && d.caricato ? 'Sostituisci' : 'Carica');
+      // L'input non si disabilita mai durante l'invio (il fuoco finirebbe sul body, B4): lo blocca lo stato.
       input.addEventListener('change', function () {
         var files = Array.prototype.slice.call(input.files || []);
         input.value = '';   // si puo' riscegliere lo stesso file dopo un errore
-        if (!files.length || inCaricamento[tipo]) return;
+        if (!files.length || r.occupato) return;
         caricaDocumento(tipo, files);
       });
       azioni.appendChild(input);
       azioni.appendChild(lab);
     }
     if (d && d.caricato && d.id) {
-      vedi = el('button', { type: 'button', class: 'isc-link-btn', 'aria-describedby': idTesto }, 'Vedi');
-      vedi.addEventListener('click', function () { vediDocumento(d, riga); });
+      var vedi = el('button', { type: 'button', class: 'isc-link-btn isc-doc__vedi', 'aria-describedby': idTesto }, 'Vedi');
+      vedi.addEventListener('click', function () { vediDocumento(d); });
       azioni.appendChild(vedi);
     }
     if (azioni.childNodes.length) li.appendChild(azioni);
     li.appendChild(barra);
+    li.appendChild(fase);
     li.appendChild(msg);
-    righeVive[tipo] = riga;
-    if (inCaricamento[tipo]) { riga.occupato(true); riga.stato('Invio in corso…'); }
+    li.appendChild(vista);
+
+    r.ui = {
+      mostra: function () {
+        li.setAttribute('aria-busy', r.occupato ? 'true' : 'false');
+        if (lab) lab.classList.toggle('isc-doc__carica--occupato', r.occupato);
+        barra.hidden = r.progresso == null;
+        if (r.progresso != null) {
+          var n = Math.round(r.progresso * 100);
+          barra.setAttribute('aria-valuenow', String(n));
+          riemp.style.setProperty('--valore', n + '%');
+        }
+        fase.textContent = r.fase;
+        if (msg.textContent !== r.testo) msg.textContent = r.testo;
+        msg.classList.toggle('isc-doc__stato--errore', r.errore);
+        if (!r.apri) { vista.replaceChildren(); return; }
+        if (vista.firstChild && vista.firstChild.dataset.url === r.apri.url) return;
+        var nodo = r.apri.pdf
+          ? el('a', { href: r.apri.url, download: tipo + '.pdf', class: 'isc-btn isc-btn-secondary', 'data-url': r.apri.url }, 'Apri il PDF')
+          : el('img', { src: r.apri.url, alt: 'Anteprima: ' + x[1], class: 'isc-doc__anteprima', 'data-url': r.apri.url });
+        vista.replaceChildren(nodo);
+      }
+    };
+    // Il testo della regione live si scrive dopo l'inserimento nel DOM, altrimenti spesso non si legge (B4).
+    var testo = r.testo;
+    r.testo = '';
+    r.ui.mostra();
+    r.testo = testo;
+    requestAnimationFrame(function () { if (r.ui) r.ui.mostra(); });
     return li;
   }
 
@@ -706,8 +745,19 @@
     documenti.forEach(function (d) {
       if (d.caricato && d.tipo !== 'foto' && d.tipo !== 'ricevuta' && d.stato_verifica !== 'da_rifare') fatti++;
     });
-    var righe = DOCUMENTI.map(function (x) { return rigaDocumento(x, per[x[0]]); });
-    $('documenti-lista').replaceChildren.apply($('documenti-lista'), righe);
+    // Il fuoco resta sullo stesso controllo della stessa riga dopo il ridisegno (review E34 5.5 B4).
+    var lista = $('documenti-lista');
+    var att = document.activeElement, fuoco = null;
+    if (att && lista.contains(att)) {
+      var li0 = att.closest('li[data-tipo]');
+      fuoco = { tipo: li0 && li0.dataset.tipo, sel: att.tagName === 'INPUT' ? 'input[type=file]' : att.classList.contains('isc-doc__vedi') ? '.isc-doc__vedi' : 'a[download]' };
+    }
+    var nuove = DOCUMENTI.map(function (x) { return rigaDocumento(x, per[x[0]]); });
+    lista.replaceChildren.apply(lista, nuove);
+    if (fuoco && fuoco.tipo) {
+      var n = lista.querySelector('li[data-tipo="' + fuoco.tipo + '"] ' + fuoco.sel) || lista.querySelector('li[data-tipo="' + fuoco.tipo + '"] input, li[data-tipo="' + fuoco.tipo + '"] button');
+      if (n) n.focus({ preventScroll: true });
+    }
     var prog = $('documenti-progress');
     var barra = el('div', { class: 'isc-progress__barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '7', 'aria-valuenow': String(fatti), 'aria-label': 'Documenti obbligatori caricati' });
     var riemp = el('span');
@@ -952,6 +1002,7 @@
     });
     window.addEventListener('beforeunload', function (e) {
       if (modificabile && (daSalvare() || inVolo)) { salva(); e.preventDefault(); e.returnValue = ''; }
+      else if (inCorso()) { e.preventDefault(); e.returnValue = ''; }   // upload in corso (review E34 5.5 B7)
     });
   }
 

@@ -36,6 +36,21 @@
     if (t.indexOf('image/') === 0) return true;
     return /^(jpe?g|png|webp|heic|heif)$/.test(estensione(file));
   }
+  // Errore con un testo pensato per il genitore: si mostra cosi' com'e'. Ogni altra eccezione
+  // (jsPDF, memoria, rete di Supabase) diventa un messaggio generico in italiano. Review E34 5.5 M3.
+  function ErroreUtente(testo) {
+    var e = new Error(testo);
+    e.utente = true;
+    return e;
+  }
+  function testoErrore(e) {
+    if (e && e.utente) return e.message;
+    if (e && typeof e.status === 'number') return messaggioErrore(e.status);
+    return 'Il telefono non è riuscito a preparare o inviare il file: riprova, magari con meno foto.';
+  }
+  // Con molte foto il primo passaggio non sta mai sotto i 4,8 MB: si parte dal secondo (review E34 B6).
+  function passoIniziale(nFoto) { return nFoto > 8 ? 1 : 0; }
+  function tipoAmmesso(t) { return t === 'application/pdf' || t === 'image/jpeg' || t === 'image/png'; }
   function mb(n) { return (n / 1024 / 1024).toFixed(1).replace('.', ','); }
 
   // Cosa fare con i file scelti per un documento: {modo} oppure {errore}.
@@ -81,9 +96,11 @@
   var BASE = (typeof document !== 'undefined' && document.currentScript)
     ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   var JSPDF = 'vendor/jspdf-2.5.2.umd.min.js';
+  var JSPDF_SRI = 'sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/';   // stesso hash di script.js
+  var TEMPO_LIBRERIA = 30000;
   var A4 = [210, 297];
   var MARGINE = 5;
-  var TEMPO_INVIO = 120000;
+  var TEMPO_FERMO = 30000;   // invio annullato dopo 30 s senza avanzamento (non a tempo totale: reti lente)
   var TEMPO_DOWNLOAD = 60000;
 
   var promessaJsPdf = null;
@@ -92,13 +109,15 @@
     if (!promessaJsPdf) {
       promessaJsPdf = new Promise(function (risolvi, rifiuta) {
         var s = document.createElement('script');
+        var t = setTimeout(function () { rifiuta(new Error('jsPDF')); }, TEMPO_LIBRERIA);
         s.src = BASE + JSPDF;
-        s.onload = function () { window.jspdf ? risolvi(window.jspdf.jsPDF) : rifiuta(new Error('jsPDF')); };
-        s.onerror = function () { rifiuta(new Error('jsPDF')); };
+        s.integrity = JSPDF_SRI;
+        s.onload = function () { clearTimeout(t); window.jspdf ? risolvi(window.jspdf.jsPDF) : rifiuta(new Error('jsPDF')); };
+        s.onerror = function () { clearTimeout(t); rifiuta(new Error('jsPDF')); };
         document.head.appendChild(s);
       }).catch(function () {
         promessaJsPdf = null;
-        throw new Error('Non riesco a preparare il PDF: controlla la connessione e riprova.');
+        throw new ErroreUtente('Non riesco a preparare il PDF: controlla la connessione e riprova.');
       });
     }
     return promessaJsPdf;
@@ -115,10 +134,11 @@
     }, function () {
       URL.revokeObjectURL(url);
       if (eHeic(file)) {
-        throw new Error('La foto "' + file.name + '" è in formato HEIC e questo browser non la sa leggere. ' +
-          'Caricala direttamente dal telefono, oppure aprila con l\'app Foto e salvala come JPG.');
+        throw new ErroreUtente('La foto "' + file.name + '" è in formato HEIC e questo browser non la sa leggere. ' +
+          'Salvala come JPG (sul PC: aprila con Foto e usa "Salva con nome"), oppure nelle impostazioni della ' +
+          'fotocamera scegli "Più compatibile" o JPG e rifai la foto.');
       }
-      throw new Error('Non riesco a leggere il file "' + file.name + '": potrebbe essere danneggiato. Prova a rifare la foto.');
+      throw new ErroreUtente('Non riesco a leggere il file "' + file.name + '": potrebbe essere danneggiato. Prova a rifare la foto.');
     });
   }
 
@@ -137,7 +157,7 @@
       c.toBlob(function (b) {
         var dim = { w: c.width, h: c.height };
         c.width = 0; c.height = 0;   // libera subito la memoria del canvas (telefoni con 12 foto)
-        b ? risolvi({ blob: b, w: dim.w, h: dim.h }) : rifiuta(new Error('Il telefono non ha memoria sufficiente: prova con meno foto.'));
+        b ? risolvi({ blob: b, w: dim.w, h: dim.h }) : rifiuta(new ErroreUtente('Il telefono non ha memoria sufficiente: prova con meno foto.'));
       }, 'image/jpeg', q);
     });
   }
@@ -170,7 +190,7 @@
   async function prepara(files, tipo, fase) {
     files = Array.prototype.slice.call(files || []);
     var p = pianifica(files, tipo);
-    if (p.errore) throw new Error(p.errore);
+    if (p.errore) throw new ErroreUtente(p.errore);
     if (p.modo === 'pdf-diretto') return { blob: files[0], mime: 'application/pdf', pagine: null };
     var passi = passaggi(tipo);
     if (p.modo === 'jpeg') {
@@ -179,15 +199,15 @@
         var j = await jpegDaFile(files[0], passi[i][0], passi[i][1]);
         if (j.blob.size <= MAX_BYTES) return { blob: j.blob, mime: 'image/jpeg', pagine: 1 };
       }
-      throw new Error('La foto supera i 5 MB anche compressa: prova a rifarla.');
+      throw new ErroreUtente('La foto supera i 5 MB anche compressa: prova a rifarla.');
     }
     var JsPDF = await caricaJsPdf();
-    for (var k = 0; k < passi.length; k++) {
+    for (var k = passoIniziale(files.length); k < passi.length; k++) {
       var pdf = await pdfDaFoto(files, passi[k][0], passi[k][1], JsPDF, fase);
       if (pdf.size <= OBIETTIVO_PDF) return { blob: pdf, mime: 'application/pdf', pagine: files.length };
       if (fase) fase('Il PDF è troppo pesante, lo alleggerisco…');
     }
-    throw new Error('Il PDF supera i 5 MB anche compresso: carica meno pagine o foto meno pesanti.');
+    throw new ErroreUtente('Il PDF supera i 5 MB anche compresso: carica meno pagine o foto meno pesanti.');
   }
 
   // XHR e non fetch: serve l'avanzamento dell'upload. status 0 = rete, timeout o annullato.
@@ -196,14 +216,17 @@
       var x = new XMLHttpRequest();
       x.open('POST', o.workerUrl + '/upload?iscrizione=' + encodeURIComponent(o.iscrizione) + '&tipo=' + encodeURIComponent(o.tipo));
       x.setRequestHeader('Authorization', 'Bearer ' + o.token);
-      x.timeout = TEMPO_INVIO;
-      if (o.onProgresso) x.upload.onprogress = function (e) { if (e.lengthComputable) o.onProgresso(e.loaded / e.total); };
+      var fermo = null;
+      var arma = function () { clearTimeout(fermo); fermo = setTimeout(function () { x.abort(); }, TEMPO_FERMO); };
+      x.upload.onprogress = function (e) { arma(); if (o.onProgresso && e.lengthComputable) o.onProgresso(e.loaded / e.total); };
+      x.onloadend = function () { clearTimeout(fermo); };
       x.onload = function () {
         var corpo = null;
         try { corpo = JSON.parse(x.responseText); } catch (e) { /* corpo non JSON: basta lo status */ }
         risolvi({ status: x.status, corpo: corpo });
       };
       x.onerror = x.ontimeout = x.onabort = function () { risolvi({ status: 0, corpo: null }); };
+      arma();
       x.send(o.blob);
     });
   }
@@ -217,7 +240,10 @@
         headers: { Authorization: 'Bearer ' + o.token }, cache: 'no-store', signal: ac.signal
       });
       if (!r.ok) throw { status: r.status };
-      return await r.blob();
+      var b = await r.blob();
+      var tipo = (r.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      if (!tipoAmmesso(tipo)) throw { status: 415 };
+      return new Blob([b], { type: tipo });
     } catch (e) {
       throw (e && typeof e.status === 'number') ? e : { status: 0 };
     } finally { clearTimeout(t); }
@@ -226,6 +252,7 @@
   window.ISC_UPLOAD = {
     MAX_BYTES: MAX_BYTES, OBIETTIVO_PDF: OBIETTIVO_PDF, MAX_FOTO: MAX_FOTO,
     pianifica: pianifica, passaggi: passaggi, messaggioErrore: messaggioErrore, eHeic: eHeic,
+    ErroreUtente: ErroreUtente, testoErrore: testoErrore, passoIniziale: passoIniziale, tipoAmmesso: tipoAmmesso,
     prepara: prepara, invia: invia, scarica: scarica
   };
 })();
